@@ -193,16 +193,8 @@ PRODUCT_SYSTEM_PROPERTIES += \
 PRODUCT_SYSTEM_PROPERTIES += \
     ro.audio.simulate_device_connections=primary
 
-# Dolby: the stock vendor's DAX3 DAP (libswdapaidl) has no system-side app on LineageOS. XiaomiDolby
-# (dolby/, from AOSPA) attaches it to the output mix; our frameworks/av (clean-2) keeps the stock
-# Dolby volume listeners on music sessions from suspending it. It replaces AudioFX.
-PRODUCT_PACKAGES += \
-    XiaomiDolby
-
-# Camera: Aperture's lens buttons and 60 fps video (ApertureOverlayEmerald). 60 fps needs our Aperture
-# (clean-2 branch of the RamDll fork), which requests MediaTek HFPS above 30 fps.
-PRODUCT_PACKAGES += \
-    ApertureOverlayEmerald
+# Camera and optional audio UI are selected by the EvoX product configuration.
+# Do not install the inherited Aperture overlay or the custom XiaomiDolby app.
 
 # MTP: report the phone as a mobile handset (perceived device type 3); with the default 0 Windows
 # shows a generic media player icon. MtpDatabase reads it at the start of every MTP session.
@@ -309,27 +301,6 @@ PRODUCT_PACKAGES += \
 PRODUCT_PRODUCT_PROPERTIES += \
     ro.surface_flinger.supports_background_blur=1
 
-# Less blur work in the launcher. With the window-level blur on, the all-apps list is expensive: the
-# workspace behind it is blurred twice (the window blur and LauncherDepthController's own blur of the
-# wallpaper, because the all-apps surface is not in its own window) and every frame is composited by the
-# GPU. Launcher3's own switch (aconfig reduce_workspace_blur_usage, resource false in AOSP) keeps the
-# shade, Recents, folders and popups blurred but drops the workspace blur, its reduction and the wallpaper
-# zoom in the all-apps list and the widget picker. Measured on 2.21 without a build (08.11, adb overlay,
-# gfxinfo + SurfaceFlinger --timestats, logs/phone/2026-11-08-1831-blur/): janky frames at 120 Hz
-# 10-11 % -> 1-2 %, p90 frame 46 ms -> 13 ms. The switch itself (radius, algorithm) is not worth touching.
-PRODUCT_PACKAGES += \
-    Launcher3ResOverlayEmerald
-
-# Updater links: the "Последние изменения" button, the "LineageOS downloads" menu entry and the
-# "Сообщить о проблемах" button point at download.lineageos.org / the LineageOS wiki. There is no page
-# for our unofficial emerald builds (404, seen on 2.22), and the bug tracker is not ours. All three are
-# plain string resources (menu_changelog_url, menu_downloads_url, report_issue_url), so a static RRO is
-# enough — no Updater fork. Updater declares no <overlayable>, which idmap2 accepts for a preinstalled
-# overlay (kDefaultPolicies in ResourceMapping.cpp). Strings for the release page and the 4PDA thread:
-# overlays/UpdaterResOverlayEmerald/res/values/strings.xml.
-PRODUCT_PACKAGES += \
-    UpdaterResOverlayEmerald
-
 # Fingerprint (stock HAL): FOD touch mode + scanner state, and the UDFPS icon size / illumination
 # overlays. The /dev/mi_display node for local HBM comes from system/core (clean-2 branch: the
 # mi_display rule in rootdir/ueventd.rc; init reads only /system/etc/ueventd.rc). Same as clean-1.2.1,
@@ -406,13 +377,8 @@ PRODUCT_PRODUCT_PROPERTIES += \
     log.tag.hwcomposer=W \
     log.tag.libsensor-displayalgo=W
 
-# Updates over the air: the Updater (packages/apps/Updater) asks this URL instead of
-# download.lineageos.org. {incr} = ro.build.version.incremental, so each build gets its own JSON
-# (the incremental OTA from that build, else the full OTA), published with the release files on
-# GitHub RamDll/emerald-ota (~/emerald-buildnotes/scripts/ota-server). raw.githubusercontent.com
-# because the Updater fetches the JSON without following redirects.
-PRODUCT_PRODUCT_PROPERTIES += \
-    lineage.updater.uri=https://raw.githubusercontent.com/RamDll/emerald-ota/main/emerald/{incr}.json
+# Keep the Evolution-X Updater configuration. No inherited RamDll/Lineage OTA
+# endpoint or release-page overlays are installed by this device tree.
 
 # No "Serial console" notification on userdebug: stop the console shell init.rc starts on debuggable
 # builds (emerald boots with console=ttynull, the shell is attached to nothing).
@@ -441,23 +407,8 @@ PRODUCT_SOONG_NAMESPACES += \
 # Inherit the proprietary files
 $(call inherit-product, vendor/xiaomi/emerald/emerald-vendor.mk)
 
-# GApps (MindTheGapps cinnamonbun = Android 17 / SDK 37, vendor/gapps from the local manifest; user,
-# 2026-10-14 and 2026-10-15). Since B96 they are part of the ROM again, not a separate ZIP: GMS
-# (as the product APEX com.google.android.gmssystem), Play Store (Phonesky), GSF and the supporting
-# Google apps are built into /product and /system_ext. Nothing of them lands in /vendor, so the vendor
-# image built from the stock 305 blobs and its SELinux policy are untouched.
-# Required: a build without them must fail instead of quietly shipping no Play services - the guard is
-# in emerald-build/scripts/build.sh (PRODUCT_PACKAGES is only complete after the final product-config
-# pass, so it cannot be checked from here), deliberate vanilla builds pass WITHOUT_GAPPS=1.
-#
-# Build status: the integration itself is not build-verified yet (B96 prepared it; the first build with
-# these lines is 2.25 - see reports/task-B96-prepare-lineage-2.25-integrated-build.md).
-#
-# B91 built 2.24/2.24.1 vanilla (this line commented out). That is not a private matter of the build:
-# Play Store and GMS ended up as ordinary /data apps, and Play crash-looped on
-# "SecurityException: You either need MANAGE_USERS or CREATE_USERS permission to: query users"
-# (phone logs 10.12 17:48-18:05: 9 data_app_crash + 2 system_server_crash, see B96 report).
-$(call inherit-product, vendor/gapps/arm64/arm64-vendor.mk)
+# GMS is inherited once by EvoX's common_full_phone.mk (WITH_GMS).
+# Do not also inherit the unrelated MindTheGapps vendor/gapps package set.
 
 # The vendor partition is the stock 305 file set, built from the blobs in vendor/xiaomi/emerald, except
 # for the paths the platform installs there itself (base_vendor, media_vendor, handheld_vendor: toybox

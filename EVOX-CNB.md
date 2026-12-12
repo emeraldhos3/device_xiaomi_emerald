@@ -1,0 +1,114 @@
+# Evolution-X cnb / emerald
+
+Platform: [Evolution-X/manifest, cnb](https://github.com/Evolution-X/manifest/tree/cnb).
+The checked manifest pins AOSP projects to `android-17.0.0_r1`; vendor_evolution
+sets PRODUCT_VERSION_MAJOR=17. The source branch is suitable as the Android 17
+base for this port. It is not a prebuilt or tested emerald ROM.
+
+## Product conventions
+
+Evolution-X deliberately maps its vendor_evolution project to `vendor/lineage`
+and documents `lineage_<device>-cp2a-<variant>` lunch targets. Those names do not
+mean a LineageOS ROM is being built: follow the platform's own conventions.
+
+This device product is `lineage_emerald-cp2a-userdebug`. It inherits EvoX's
+common_full_phone.mk and its GMS integration (`WITH_GMS ?= true`). There is no
+second MindTheGapps vendor/gapps inheritance. Build type is Unofficial.
+
+Aperture and its device overlay are not selected. EvoX's PRODUCT_NO_CAMERA switch
+suppresses its common_mobile_full.mk default Aperture app; the existing camera HAL,
+VINTF and device feature declarations are retained. No replacement camera app is
+chosen in this change. The custom XiaomiDolby app, Launcher overlay, inherited
+Updater overlay and the old RamDll OTA endpoint are also not selected.
+
+The original directories remain in the fork history/source for reference. Their
+presence is not an instruction to install them or to replace EvoX applications.
+
+## New build server checkout
+
+Run the following on the **build server**, from a new Android checkout directory:
+
+```bash
+repo init -u https://github.com/Evolution-X/manifest -b cnb --git-lfs
+mkdir -p .repo/local_manifests
+curl --fail --location \
+  https://raw.githubusercontent.com/emeraldhos3/device_xiaomi_emerald/evox-cnb/manifests/emerald-cnb.xml \
+  -o .repo/local_manifests/emerald.xml
+repo sync -c -j4 --no-clone-bundle --no-tags
+./vendor/xiaomi/emerald/verify.sh
+```
+
+The private vendor project requires GitHub SSH read access on the server. No token
+is embedded in the manifest. The vendor snapshot itself uses ordinary Git, not LFS;
+`--git-lfs` follows Evolution-X's instructions for its complete base platform.
+
+Do not also install the private repository's vendor-only manifest or manually clone
+another project onto one of these paths. The combined manifest already supplies:
+
+| Checkout path | Source |
+|---|---|
+| device/xiaomi/emerald | emeraldhos3/device_xiaomi_emerald, evox-cnb |
+| device/xiaomi/emerald-kernel | emeraldhos3/kernel_xiaomi_emerald, pinned b1b898a |
+| vendor/xiaomi/emerald | private emeraldhos3/vendor_xiaomi_emerald, pinned 3647aa7 |
+| hardware/mediatek | official LineageOS/android_hardware_mediatek, lineage-24.0 |
+| device/mediatek/sepolicy_vndr | official LineageOS/android_device_mediatek_sepolicy_vndr, lineage-24.0 |
+
+All platform projects, including build/Soong/frameworks/interfaces, remain those
+selected by the official EvoX manifest. Its existing Google interfaces/Pixel,
+Lineage compatibility/interfaces, SDK and extract-utils projects are not duplicated.
+A complete source snapshot should ultimately pin all moving platform revisions.
+
+## First server build
+
+Only after source synchronization, and **only on the build server**:
+
+```bash
+source build/envsetup.sh
+lunch lineage_emerald-cp2a-userdebug
+m evolution
+```
+
+The commands follow the official cnb README, with the emerald product and an
+initial userdebug variant. They are instructions, not commands run on the local PC.
+For an existing checkout, inspect its local manifests and uncommitted changes
+before changing branch/remotes or synchronizing; this document does not prescribe
+force-sync or discarding work.
+
+## What was checked without a build
+
+- official cnb manifest and vendor configuration inspected;
+- supplemental manifest XML and project paths checked against included base XMLs;
+- added LOS MTK branches and pinned private/kernel revisions checked;
+- selected resource definitions checked in EvoX sources; inherited
+  config_hidden_refresh_rates and config_udfpsListenWhenOccluded removed because
+  the checked target configuration lacks them;
+- original donor identity strings in product/libinit updated to 308;
+- existing private vendor payload remains the previously verified 308 snapshot.
+
+Neither envsetup/lunch, Soong, Ninja, Gradle nor ROM compilation has been run on
+the local PC. No full Android platform sync was performed here.
+
+## Remaining integration work
+
+See TODO-EVOX.md. The old device integration was developed with emerald-specific
+platform/MTK forks; choosing standard EvoX/LOS projects does not prove that its
+remaining assumptions hold. The first server build must resolve actual variant,
+module/install-path, SELinux and VINTF issues. Existing tinyxml2, crypto/audio ABI
+compatibility and Wi-Fi vendor-path concerns remain open. No old platform patch
+set has been silently applied to EvoX.
+
+Resource overlays do not implement absent framework logic. Properties for the old
+12-bit brightness/audio-simulation/GED hooks remain inherited device settings and
+must be compared with the actual EvoX implementations before runtime claims.
+The mi_display ueventd device-side migration and the stock-DLKM LVTS behavior are
+also pending; successful compilation alone will not validate fingerprint or thermal.
+
+## Source references inspected (12 December 2026)
+
+- Evolution-X/manifest: ce94933245f9b1a908cc72b1c85e76b734f093f9;
+- Evolution-X/vendor_evolution cnb head at check: 5dbb81313a5663660c5366aa52adc6a1fc7e303b;
+- official cnb README: lunch release `cp2a`, build goal `evolution`;
+- vendor_evolution config/{common_full_phone,common_mobile_full,common,version}.mk;
+- Evolution-X frameworks_base and packages_apps_Settings cnb resource configuration.
+
+These record review inputs, not an immutable lock of the whole EvoX platform.

@@ -16,6 +16,16 @@
 # stay above the first inherit-product, because base_vendor.mk comes in through it.
 TARGET_REQUIRES_HIDL_CAS_HAL := false
 
+# Evolution-X cnb uses lineage_* product names and vendor/lineage paths.
+# Set these before common configuration is inherited: it reads WITH_GMS early.
+WITH_GMS ?= true
+EVO_BUILD_TYPE := Unofficial
+
+# The EvoX common_mobile_full.mk uses this switch only to select its default
+# Aperture application. Keep the vendor camera HAL/features; choose a camera app
+# separately instead of pulling the LineageOS Aperture integration into this port.
+PRODUCT_NO_CAMERA := true
+
 # Inherit from those products. Most specific first.
 $(call inherit-product, $(SRC_TARGET_DIR)/product/core_64_bit.mk)
 $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
@@ -23,10 +33,10 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
 # Inherit from device makefile.
 $(call inherit-product, device/xiaomi/emerald/device.mk)
 
-# Inherit some common LineageOS stuff.
+# Inherit Evolution-X configuration (its manifest maps vendor_evolution here).
 $(call inherit-product, vendor/lineage/config/common_full_phone.mk)
 
-# Identity from the stock 305 props: ro.product.vendor.*, *_for_attestation, the odm
+# Identity from the stock 308 props: ro.product.vendor.*, *_for_attestation, the odm
 # ro.vendor.build.fingerprint (also the stock OTA post-build) and ro.build.description.
 # These are the defaults (Redmi Note 13 Pro); libinit/init_emerald.cpp overrides brand, model,
 # marketname, name and fingerprint at boot by hardware SKU (glb / glb_p POCO M6 Pro / glb_r).
@@ -40,7 +50,7 @@ PRODUCT_SYSTEM_NAME := emerald_global
 PRODUCT_SYSTEM_DEVICE := emerald
 
 PRODUCT_BUILD_PROP_OVERRIDES += \
-    BuildDesc="missi-user 16 BP2A.250605.031.A3 OS3.0.305.0.WNFMIXM release-keys" \
-    BuildFingerprint=Redmi/miodm_emerald/emerald:16/BP2A.250605.031.A3/OS3.0.305.0.WNFMIXM:user/release-keys \
+    BuildDesc="missi-user 16 BP2A.250605.031.A3 OS3.0.308.0.WNFMIXM release-keys" \
+    BuildFingerprint=Redmi/miodm_emerald/emerald:16/BP2A.250605.031.A3/OS3.0.308.0.WNFMIXM:user/release-keys \
     DeviceName=$(PRODUCT_SYSTEM_DEVICE) \
     DeviceProduct=$(PRODUCT_SYSTEM_NAME)

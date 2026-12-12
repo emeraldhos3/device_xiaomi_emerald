@@ -5,7 +5,7 @@
 
 // Product identity by hardware SKU, like the stock vendor does for its own partition (vendor
 // build.prop: import /vendor/build_${ro.boot.product.hardware.sku}.prop). The values are the stock
-// HyperOS 3 OS3.0.305.0.WNFMIXM build_glb*.prop ones. Helpers from LineageOS
+// HyperOS 3 OS3.0.308.0.WNFMIXM build_glb*.prop ones. Helpers from LineageOS
 // android_device_xiaomi_rosemary / sm8250-common libinit (libinit_utils, set_variant_props).
 
 #include <string>
@@ -35,11 +35,11 @@ struct Variant {
 
 const std::vector<Variant> kVariants = {
         {"glb", "Redmi", "emerald_global", "Redmi Note 13 Pro", "23117RA68G",
-         "Redmi/emerald_global/emerald:16/BP2A.250605.031.A3/OS3.0.305.0.WNFMIXM:user/release-keys"},
+         "Redmi/emerald_global/emerald:16/BP2A.250605.031.A3/OS3.0.308.0.WNFMIXM:user/release-keys"},
         {"glb_p", "POCO", "emerald_p_global", "POCO M6 Pro", "2312FPCA6G",
-         "POCO/emerald_p_global/emerald:16/BP2A.250605.031.A3/OS3.0.305.0.WNFMIXM:user/release-keys"},
+         "POCO/emerald_p_global/emerald:16/BP2A.250605.031.A3/OS3.0.308.0.WNFMIXM:user/release-keys"},
         {"glb_r", "Redmi", "emerald_r_global", "Redmi Note 14S", "2502FRA65G",
-         "Redmi/emerald_r_global/emerald:16/BP2A.250605.031.A3/OS3.0.305.0.WNFMIXM:user/release-keys"},
+         "Redmi/emerald_r_global/emerald:16/BP2A.250605.031.A3/OS3.0.308.0.WNFMIXM:user/release-keys"},
 };
 
 void property_override(const std::string& prop, const std::string& value, bool add = true) {
