@@ -15,6 +15,14 @@ This device product is `lineage_emerald-cp2a-userdebug`. It inherits EvoX's
 common_full_phone.mk and its GMS integration (`WITH_GMS ?= true`). There is no
 second MindTheGapps vendor/gapps inheritance. Build type is Unofficial.
 
+Google Partner Setup (`com.google.android.partnersetup`) is excluded by the
+device's payload-free `emerald_no_partner_setup` module. Its Make overrides remove
+`PartnerSetupPrebuilt` (the EvoX GMS full/mini name) and `GooglePartnerSetup` from
+the installed module set, including required-module expansion. No replacement
+APK is installed. On the first server build, verify that installed-files and
+target-files contain neither PartnerSetup APK nor its odex/vdex artifacts;
+this exclusion has only been checked statically in the local partial checkout.
+
 Aperture and its device overlay are not selected. EvoX's PRODUCT_NO_CAMERA switch
 suppresses its common_mobile_full.mk default Aperture app; the existing camera HAL,
 VINTF and device feature declarations are retained. No replacement camera app is

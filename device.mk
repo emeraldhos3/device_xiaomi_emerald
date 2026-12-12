@@ -410,6 +410,9 @@ $(call inherit-product, vendor/xiaomi/emerald/emerald-vendor.mk)
 # GMS is inherited once by EvoX's common_full_phone.mk (WITH_GMS).
 # Do not also inherit the unrelated MindTheGapps vendor/gapps package set.
 
+# Exclude com.google.android.partnersetup from the image, including inherited GMS.
+PRODUCT_PACKAGES += emerald_no_partner_setup
+
 # The vendor partition is the stock 305 file set, built from the blobs in vendor/xiaomi/emerald, except
 # for the paths the platform installs there itself (base_vendor, media_vendor, handheld_vendor: toybox
 # and the shell utilities, the effect wrapper libraries (libbundlewrapper, libdownmix, libeffectproxy),
