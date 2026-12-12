@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 emeraldhos3 contributors
+# SPDX-License-Identifier: Apache-2.0
+
+# /system/etc/ueventd.rc imports /odm/etc/ueventd.rc. Without a separate ODM
+# partition, /odm/etc points to /vendor/odm/etc in the standard root layout.
+# The stock fingerprint extension opens this node to control local HBM.
+subsystem mi_display
+    devname uevent_devpath
+    dirname /dev/mi_display
+
+/dev/mi_display/* 0666 root graphics

@@ -91,7 +91,8 @@ PRODUCT_PACKAGES += \
 # written into the stock image by patch-images.py; the stock copies are excluded in proprietary-files.txt).
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/media/media_profiles_V1_0.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_profiles_V1_0.xml \
-    $(LOCAL_PATH)/rootdir/etc/fstab.mt6789:$(TARGET_COPY_OUT_VENDOR)/etc/fstab.mt6789
+    $(LOCAL_PATH)/rootdir/etc/fstab.mt6789:$(TARGET_COPY_OUT_VENDOR)/etc/fstab.mt6789 \
+    $(LOCAL_PATH)/rootdir/etc/ueventd.emerald.rc:$(TARGET_COPY_OUT_VENDOR)/odm/etc/ueventd.rc
 
 # The health HAL is the MediaTek one from hardware/mediatek (our fork, aidl/health): the tree builds
 # android.hardware.health-service.mediatek and a module nobody names in PRODUCT_PACKAGES is never
@@ -301,10 +302,9 @@ PRODUCT_PACKAGES += \
 PRODUCT_PRODUCT_PROPERTIES += \
     ro.surface_flinger.supports_background_blur=1
 
-# Fingerprint (stock HAL): FOD touch mode + scanner state, and the UDFPS icon size / illumination
-# overlays. The /dev/mi_display node for local HBM comes from system/core (clean-2 branch: the
-# mi_display rule in rootdir/ueventd.rc; init reads only /system/etc/ueventd.rc). Same as clean-1.2.1,
-# tested on clean-2.0 through an adb overlay (2026-10-16): enroll + unlock work.
+# Fingerprint: the device-owned ODM ueventd configuration above supplies the
+# mi_display node rule, using the base platform's existing ODM import. No custom
+# system/core rule is needed. The service and geometry overlays remain below.
 PRODUCT_PACKAGES += \
     EmeraldUdfps \
     FrameworksResOverlayEmerald \

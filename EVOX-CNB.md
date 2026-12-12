@@ -100,8 +100,10 @@ set has been silently applied to EvoX.
 Resource overlays do not implement absent framework logic. Properties for the old
 12-bit brightness/audio-simulation/GED hooks remain inherited device settings and
 must be compared with the actual EvoX implementations before runtime claims.
-The mi_display ueventd device-side migration and the stock-DLKM LVTS behavior are
-also pending; successful compilation alone will not validate fingerprint or thermal.
+The mi_display rule is now provided by rootdir/etc/ueventd.emerald.rc at
+vendor/odm/etc/ueventd.rc, using the standard ODM import. It still needs a boot
+test. Stock-DLKM LVTS behavior remains pending; successful compilation alone will
+not validate fingerprint or thermal.
 
 ## Source references inspected (12 December 2026)
 
@@ -112,3 +114,11 @@ also pending; successful compilation alone will not validate fingerprint or ther
 - Evolution-X frameworks_base and packages_apps_Settings cnb resource configuration.
 
 These record review inputs, not an immutable lock of the whole EvoX platform.
+
+## ADB comparison
+
+See [ADB-READINESS-AUDIT.md](ADB-READINESS-AUDIT.md). The connected device runs
+LineageOS 24 / Android 17, not the new EvoX/308 combination. Its runtime confirms
+several hardware contracts that the base EvoX integration must still satisfy.
+The report distinguishes verified layout matches, confirmed compatibility gaps
+and checks blocked by the non-root ADB shell.
