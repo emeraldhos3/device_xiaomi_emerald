@@ -141,7 +141,21 @@ ENABLE_VENDOR_RIL_SERVICE := true
 
 $(call inherit-product, hardware/lineage/compat/frameworks/compat.mk)
 $(call inherit-product, hardware/mediatek/frameworks/mediatek-frameworks.mk)
-$(call inherit-product, hardware/mediatek/overlay/mssi.mk)
+
+# Upstream LineageOS hardware/mediatek/overlay/mssi.mk calls math_gt_or_eq on
+# BOARD_SHIPPING_API_LEVEL, which is empty for non-GRF devices (API 33) during
+# pre-product-config. Add the mt6789 / API 33 Mssi* overlays directly without
+# defining BOARD_SHIPPING_API_LEVEL or forking hardware/mediatek.
+PRODUCT_PACKAGES += \
+    MssiDeviceAsWebcamOverlay \
+    MssiFrameworkOverlay \
+    MssiFrameworkTelephonyOverlay \
+    MssiNetworkStackOverlay \
+    MssiTelephonyOverlay \
+    MssiWifiOverlay
+
+PRODUCT_PACKAGES_ENG += \
+    MssiCarrierConfigOverlay
 
 PRODUCT_PACKAGES += \
     MtkInCallService
