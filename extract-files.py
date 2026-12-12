@@ -6,9 +6,9 @@
 # Device configuration for the official LineageOS extract-utils backend.
 # Use extract-files.sh to run from any working directory.
 # proprietary-files.txt selects files; proprietary-firmware.txt selects firmware.
-# The current lists describe the inherited OS3.0.305.0.WNFMIXM donor. Auditing
-# and updating them for OS3.0.308.0.WNFMIXM is a separate migration step.
-# DLKM partition images are handled separately by extract-images.sh.
+# The lists select files from OS3.0.308.0.WNFMIXM; vendor/odm sources are
+# normalized to odm/ by the official backend before copying.
+# The private vendor snapshot also supplies the stock DLKM images.
 #
 
 from extract_utils.fixups_blob import (

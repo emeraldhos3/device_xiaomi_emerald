@@ -73,15 +73,14 @@ it does not fetch or extract missing blobs.
 
 ## Donor status and image handling
 
-The inherited lists and image checksums still describe **OS3.0.305.0.WNFMIXM**.
-The local **OS3.0.308.0.WNFMIXM** fastboot package is a candidate new donor; its file
-inventory, ABI requirements and firmware list still need to be audited. Do not
-interpret a successful help/list parse as a completed migration or verified ROM.
+The file inventory and firmware inputs now select **OS3.0.308.0.WNFMIXM**.
+The legacy image-patching checksums still describe **OS3.0.305.0.WNFMIXM**.
+Inventory/extraction checks do not establish ABI compatibility or a verified ROM.
 
 `proprietary-files.txt` covers selected system-side files and vendor files.
 `proprietary-firmware.txt` covers the listed firmware images. DLKM images used by
-BoardConfig are separate inputs handled by `extract-images.sh` and `patch-images.py`;
-those scripts still contain 305-specific hashes/patches. The new shell entry point
+BoardConfig are now supplied by the private snapshot. Legacy `extract-images.sh`
+and `patch-images.py` still contain 305-specific hashes/patches. The new shell entry point
 does not run them implicitly and must not silently apply them to 308.
 
 Generated `proprietary/`, firmware and partition images are local outputs. Do not
@@ -94,3 +93,22 @@ Integration was checked against official extract-utils commit
 `cb1891793d55bc15f1b5b0ee9a2490c819f60d0f` (`lineage-24.0`). The engine remains a
 platform dependency; this records the tested version rather than downloading tools
 on each invocation.
+
+## Private build-server snapshot (308)
+
+Authorized builders can clone `emeraldhos3/vendor_xiaomi_emerald`, branch
+`hyperos-3.0.308`, into `vendor/xiaomi/emerald`. It supplies the extracted files,
+generated build descriptions, firmware and stock DLKM images. No stock download
+or extraction is needed on the build server. See that repository's README for
+integrity verification and authentication.
+
+The 308 inventory differs from the inherited selection by 14 removed codec files.
+The file list now omits those paths and maps normalized `odm/` sources back to
+installed `vendor/odm/` destinations, as required by the current official backend.
+This inventory migration does not prove complete platform ABI compatibility.
+
+The current BoardConfig points to the private snapshot's unmodified 308 DLKM set.
+Do not run the legacy `extract-images.sh`/`patch-images.py` with their 305-specific
+hashes to prepare this snapshot. Revalidating the LVTS replacement is a separate
+step. The original 308 vendor image supplies the vendor partition size and security
+patch level. The public kernel tree remains a separate dependency.

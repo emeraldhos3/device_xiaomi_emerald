@@ -1,6 +1,7 @@
-# Selected system-side and vendor files from stock OS3.0.305.0.WNFMIXM.
+# Selected system-side and vendor files from stock OS3.0.308.0.WNFMIXM.
 # Vendor files are listed below; DLKM partition images are handled separately.
-# This inherited list has not yet been audited against OS3.0.308.0.WNFMIXM.
+# Inventory checked against the local 308 donor; 14 removed codec files omitted.
+# Platform ABI and install-rule compatibility require a separate ROM build check.
 # Selection as LineageOS motorola/mt6768-common and xelex/Q25, without the video call service (see IMS).
 # Not taken: the stock audio parameter parser (system_ext/bin/hw/android.hardware.audio.parameter_parser.service).
 # It links android.hardware.audio.core-V3 while LineageOS 23.2 and 24.0 build V4, and audioserver only uses it when
@@ -41,7 +42,7 @@ system_ext/priv-app/MtkGbaService/MtkGbaService.apk
 
 
 
-# Vendor partition: everything inside the stock OS3.0.305.0.WNFMIXM vendor.img (5222 files, 740 symlinks).
+# Vendor partition selection from OS3.0.308.0.WNFMIXM (5208 regular files, 740 symlinks).
 # Source: a dump whose vendor/ directory is the image unpacked with fsck.erofs; build.prop is not
 # listed (the build writes it from vendor/xiaomi/emerald/vendor.prop). Four files come from the
 # device tree instead, see device.mk: the health HAL binary and its vintf fragment, the media
@@ -2633,7 +2634,6 @@ vendor/lib/libCamera_s5kjn1sq03mipiraw_Video_1080_60.so;MODULE=emerald_blob_libC
 vendor/lib/libCamera_s5kjn1sq03mipiraw_Video_4k.so;MODULE=emerald_blob_libCamera_s5kjn1sq03mipiraw_Video_4k;DISABLE_DEPS
 vendor/lib/libDefaultFpsActor.so;MODULE=emerald_blob_libDefaultFpsActor;DISABLE_DEPS
 vendor/lib/libFrameRecord.so;MODULE=emerald_blob_libFrameRecord;DISABLE_DEPS
-vendor/lib/libHEVCdec_sa.ca7.android.so;MODULE=emerald_blob_libHEVCdec_sa.ca7.android;DISABLE_DEPS
 vendor/lib/libMiDispDevManager.so;MODULE=emerald_blob_libMiDispDevManager;DISABLE_DEPS
 vendor/lib/libMtkSpeechEnh.so;MODULE=emerald_blob_libMtkSpeechEnh;DISABLE_DEPS
 vendor/lib/libMtkSpeechEnh_swb.so;MODULE=emerald_blob_libMtkSpeechEnh_swb;DISABLE_DEPS
@@ -2738,12 +2738,7 @@ vendor/lib/libgralloc_metadata.so;MODULE=emerald_blob_libgralloc_metadata;DISABL
 vendor/lib/libgralloctypes_mtk.so;MODULE=emerald_blob_libgralloctypes_mtk;DISABLE_DEPS
 vendor/lib/libgz_gp_client.so;MODULE=emerald_blob_libgz_gp_client;DISABLE_DEPS
 vendor/lib/libgz_uree.so;MODULE=emerald_blob_libgz_uree;DISABLE_DEPS
-vendor/lib/libh264dec_customize.so;MODULE=emerald_blob_libh264dec_customize;DISABLE_DEPS
-vendor/lib/libh264dec_sa.ca7.so;MODULE=emerald_blob_libh264dec_sa.ca7;DISABLE_DEPS
-vendor/lib/libh264dec_sd.ca7.so;MODULE=emerald_blob_libh264dec_sd.ca7;DISABLE_DEPS
-vendor/lib/libh264dec_se.ca7.so;MODULE=emerald_blob_libh264dec_se.ca7;DISABLE_DEPS
 vendor/lib/libhdrmode.so;MODULE=emerald_blob_libhdrmode;DISABLE_DEPS
-vendor/lib/libhevce_sb.ca7.android.so;MODULE=emerald_blob_libhevce_sb.ca7.android;DISABLE_DEPS
 vendor/lib/libhistprocess.so;MODULE=emerald_blob_libhistprocess;DISABLE_DEPS
 vendor/lib/libhydra.so;MODULE=emerald_blob_libhydra;DISABLE_DEPS
 vendor/lib/libicd_decoder.so;MODULE=emerald_blob_libicd_decoder;DISABLE_DEPS
@@ -2870,7 +2865,6 @@ vendor/lib/libvolte_core_shr.so;MODULE=emerald_blob_libvolte_core_shr;DISABLE_DE
 vendor/lib/libvolte_xdmc_shr.so;MODULE=emerald_blob_libvolte_xdmc_shr;DISABLE_DEPS
 vendor/lib/libvp8dec_sa.ca7.so;MODULE=emerald_blob_libvp8dec_sa.ca7;DISABLE_DEPS
 vendor/lib/libvp8enc_sa.ca7.so;MODULE=emerald_blob_libvp8enc_sa.ca7;DISABLE_DEPS
-vendor/lib/libvp9dec_sa.ca7.so;MODULE=emerald_blob_libvp9dec_sa.ca7;DISABLE_DEPS
 vendor/lib/libvpu5.so;MODULE=emerald_blob_libvpu5;DISABLE_DEPS
 vendor/lib/libvsim_mitee.so;MODULE=emerald_blob_libvsim_mitee;DISABLE_DEPS
 vendor/lib/libwapi.so;MODULE=emerald_blob_libwapi;DISABLE_DEPS
@@ -3741,7 +3735,6 @@ vendor/lib64/libCamera_s5kjn1sq03mipiraw_Video_1080_60.so;MODULE=emerald_blob_li
 vendor/lib64/libCamera_s5kjn1sq03mipiraw_Video_4k.so;MODULE=emerald_blob_libCamera_s5kjn1sq03mipiraw_Video_4k;DISABLE_DEPS
 vendor/lib64/libDefaultFpsActor.so;MODULE=emerald_blob_libDefaultFpsActor;DISABLE_DEPS
 vendor/lib64/libFrameRecord.so;MODULE=emerald_blob_libFrameRecord;DISABLE_DEPS
-vendor/lib64/libHEVCdec_sa.ca7.android.so;MODULE=emerald_blob_libHEVCdec_sa.ca7.android;DISABLE_DEPS
 vendor/lib64/libJpgEncPipe.so;MODULE=emerald_blob_libJpgEncPipe;DISABLE_DEPS
 vendor/lib64/libMiDispDevManager.so;MODULE=emerald_blob_libMiDispDevManager;DISABLE_DEPS
 vendor/lib64/libMiPhotoFilter.so;MODULE=emerald_blob_libMiPhotoFilter;DISABLE_DEPS
@@ -3892,13 +3885,8 @@ vendor/lib64/libgwsdv2-ril.so;MODULE=emerald_blob_libgwsdv2-ril;DISABLE_DEPS
 vendor/lib64/libgwsdv3-ril.so;MODULE=emerald_blob_libgwsdv3-ril;DISABLE_DEPS
 vendor/lib64/libgz_gp_client.so;MODULE=emerald_blob_libgz_gp_client;DISABLE_DEPS
 vendor/lib64/libgz_uree.so;MODULE=emerald_blob_libgz_uree;DISABLE_DEPS
-vendor/lib64/libh264dec_customize.so;MODULE=emerald_blob_libh264dec_customize;DISABLE_DEPS
-vendor/lib64/libh264dec_sa.ca7.so;MODULE=emerald_blob_libh264dec_sa.ca7;DISABLE_DEPS
-vendor/lib64/libh264dec_sd.ca7.so;MODULE=emerald_blob_libh264dec_sd.ca7;DISABLE_DEPS
-vendor/lib64/libh264dec_se.ca7.so;MODULE=emerald_blob_libh264dec_se.ca7;DISABLE_DEPS
 vendor/lib64/libhdrmode.so;MODULE=emerald_blob_libhdrmode;DISABLE_DEPS
 vendor/lib64/libheichal.so;MODULE=emerald_blob_libheichal;DISABLE_DEPS
-vendor/lib64/libhevce_sb.ca7.android.so;MODULE=emerald_blob_libhevce_sb.ca7.android;DISABLE_DEPS
 vendor/lib64/libhfmanager.so;MODULE=emerald_blob_libhfmanager;DISABLE_DEPS
 vendor/lib64/libhfmanagerwrapper.so;MODULE=emerald_blob_libhfmanagerwrapper;DISABLE_DEPS
 vendor/lib64/libhistprocess.so;MODULE=emerald_blob_libhistprocess;DISABLE_DEPS
@@ -4089,7 +4077,6 @@ vendor/lib64/libvia-ril.so;MODULE=emerald_blob_libvia-ril;DISABLE_DEPS
 vendor/lib64/libviamipc-ril.so;MODULE=emerald_blob_libviamipc-ril;DISABLE_DEPS
 vendor/lib64/libvideomode.so;MODULE=emerald_blob_libvideomode;DISABLE_DEPS
 vendor/lib64/libvp8dec_sa.ca7.so;MODULE=emerald_blob_libvp8dec_sa.ca7;DISABLE_DEPS
-vendor/lib64/libvp9dec_sa.ca7.so;MODULE=emerald_blob_libvp9dec_sa.ca7;DISABLE_DEPS
 vendor/lib64/libvpu.so;MODULE=emerald_blob_libvpu;DISABLE_DEPS
 vendor/lib64/libvpu5.so;MODULE=emerald_blob_libvpu5;DISABLE_DEPS
 vendor/lib64/libvsim_mitee.so;MODULE=emerald_blob_libvsim_mitee;DISABLE_DEPS
@@ -4625,26 +4612,26 @@ vendor/mitee/ta/dba51a17-0563-11e7-93b16fa7b0071a51.ta
 vendor/mitee/ta/e5140b33-76fa-4c63-ab18062caab2fb5c.ta
 vendor/mitee/ta/e97c270e-a5c4-4c58-bcd3384a2fa2539e.ta
 vendor/mitee/ta/f13010e0-2ae1-11e5-896a0002a5d5c51d.ta
-vendor/odm/bin/toucheventcheck;MAKE_COPY_RULE_ONLY
-vendor/odm/etc/build_glb.prop;MAKE_COPY_RULE_ONLY
-vendor/odm/etc/build_glb_p.prop;MAKE_COPY_RULE_ONLY
-vendor/odm/etc/build_glb_r.prop;MAKE_COPY_RULE_ONLY
-vendor/odm/etc/camera/camerabooster.json;MAKE_COPY_RULE_ONLY
-vendor/odm/etc/camera/cameraopt.json;MAKE_COPY_RULE_ONLY
-vendor/odm/etc/camera/cameraopt_reclaim.json;MAKE_COPY_RULE_ONLY
-vendor/odm/etc/device_info_qr_config.yml;MAKE_COPY_RULE_ONLY
-vendor/odm/etc/df_default.xml;MAKE_COPY_RULE_ONLY
-vendor/odm/etc/init.panel_info.sh;MAKE_COPY_RULE_ONLY
-vendor/odm/etc/mimdconfig.json;MAKE_COPY_RULE_ONLY
-vendor/odm/etc/scene_temp.xml;MAKE_COPY_RULE_ONLY
-vendor/odm/etc/setting.xml;MAKE_COPY_RULE_ONLY
-vendor/odm/etc/vintf/manifest_dsds.xml;MAKE_COPY_RULE_ONLY
-vendor/odm/etc/vintf/manifest_qsqs.xml;MAKE_COPY_RULE_ONLY
-vendor/odm/etc/vintf/manifest_ss.xml;MAKE_COPY_RULE_ONLY
-vendor/odm/etc/vintf/manifest_tsts.xml;MAKE_COPY_RULE_ONLY
-vendor/odm/lib/hw/fingerprint.goodix_fod.so;MAKE_COPY_RULE_ONLY
-vendor/odm/lib64/hw/fingerprint.fpc_fod.so;MAKE_COPY_RULE_ONLY
-vendor/odm/lib64/hw/fingerprint.goodix_fod.so;MAKE_COPY_RULE_ONLY
+odm/bin/toucheventcheck:vendor/odm/bin/toucheventcheck;MAKE_COPY_RULE_ONLY
+odm/etc/build_glb.prop:vendor/odm/etc/build_glb.prop;MAKE_COPY_RULE_ONLY
+odm/etc/build_glb_p.prop:vendor/odm/etc/build_glb_p.prop;MAKE_COPY_RULE_ONLY
+odm/etc/build_glb_r.prop:vendor/odm/etc/build_glb_r.prop;MAKE_COPY_RULE_ONLY
+odm/etc/camera/camerabooster.json:vendor/odm/etc/camera/camerabooster.json;MAKE_COPY_RULE_ONLY
+odm/etc/camera/cameraopt.json:vendor/odm/etc/camera/cameraopt.json;MAKE_COPY_RULE_ONLY
+odm/etc/camera/cameraopt_reclaim.json:vendor/odm/etc/camera/cameraopt_reclaim.json;MAKE_COPY_RULE_ONLY
+odm/etc/device_info_qr_config.yml:vendor/odm/etc/device_info_qr_config.yml;MAKE_COPY_RULE_ONLY
+odm/etc/df_default.xml:vendor/odm/etc/df_default.xml;MAKE_COPY_RULE_ONLY
+odm/etc/init.panel_info.sh:vendor/odm/etc/init.panel_info.sh;MAKE_COPY_RULE_ONLY
+odm/etc/mimdconfig.json:vendor/odm/etc/mimdconfig.json;MAKE_COPY_RULE_ONLY
+odm/etc/scene_temp.xml:vendor/odm/etc/scene_temp.xml;MAKE_COPY_RULE_ONLY
+odm/etc/setting.xml:vendor/odm/etc/setting.xml;MAKE_COPY_RULE_ONLY
+odm/etc/vintf/manifest_dsds.xml:vendor/odm/etc/vintf/manifest_dsds.xml;MAKE_COPY_RULE_ONLY
+odm/etc/vintf/manifest_qsqs.xml:vendor/odm/etc/vintf/manifest_qsqs.xml;MAKE_COPY_RULE_ONLY
+odm/etc/vintf/manifest_ss.xml:vendor/odm/etc/vintf/manifest_ss.xml;MAKE_COPY_RULE_ONLY
+odm/etc/vintf/manifest_tsts.xml:vendor/odm/etc/vintf/manifest_tsts.xml;MAKE_COPY_RULE_ONLY
+odm/lib/hw/fingerprint.goodix_fod.so:vendor/odm/lib/hw/fingerprint.goodix_fod.so;MAKE_COPY_RULE_ONLY
+odm/lib64/hw/fingerprint.fpc_fod.so:vendor/odm/lib64/hw/fingerprint.fpc_fod.so;MAKE_COPY_RULE_ONLY
+odm/lib64/hw/fingerprint.goodix_fod.so:vendor/odm/lib64/hw/fingerprint.goodix_fod.so;MAKE_COPY_RULE_ONLY
 vendor/res/images/lcd_test_00.png
 vendor/res/images/lcd_test_01.png
 vendor/res/images/lcd_test_02.png

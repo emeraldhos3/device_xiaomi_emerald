@@ -2,14 +2,14 @@
 # SPDX-FileCopyrightText: The LineageOS Project
 # SPDX-License-Identifier: Apache-2.0
 #
-# clean-2: LineageOS 24.0 system on the unmodified stock HyperOS 3 Global OS3.0.305.0.WNFMIXM
-# vendor, vendor_dlkm, odm_dlkm and system_dlkm images. Values marked "stock" were read from
-# the 305 images (boot/vendor_boot headers, super metadata, vendor props).
+# Vendor inputs: HyperOS 3 Global OS3.0.308.0.WNFMIXM, supplied by the private
+# vendor snapshot. Kernel/DTB and ramdisk modules match the existing kernel tree.
+# Historical notes below describe the original 305 bring-up where explicitly stated.
 #
 
 DEVICE_PATH := device/xiaomi/emerald
 KERNEL_PATH := device/xiaomi/emerald-kernel
-IMAGES_PATH := vendor/xiaomi/emerald-images
+IMAGES_PATH := vendor/xiaomi/emerald/prebuilt/images
 
 # Architecture (mt6789: 2x Cortex-A76 + 6x Cortex-A55; as LineageOS daylight/jagar, xelex/Q25)
 TARGET_ARCH := arm64
@@ -109,7 +109,7 @@ TARGET_PREBUILT_KERNEL_HEADERS := $(KERNEL_PATH)/kernel-uapi-headers.tar.gz
 BOARD_INCLUDE_DTB_IN_BOOTIMG := true
 BOARD_PREBUILT_DTBIMAGE_DIR := $(KERNEL_PATH)/dtb
 BOARD_KERNEL_SEPARATED_DTBO := true
-BOARD_PREBUILT_DTBOIMAGE := $(KERNEL_PATH)/dtbo.img
+BOARD_PREBUILT_DTBOIMAGE := $(IMAGES_PATH)/dtbo.img
 
 # Kernel modules: only the vendor ramdisk set is packed by the build; vendor_dlkm and
 # system_dlkm ship as stock images (below).
@@ -157,17 +157,19 @@ BOARD_USES_METADATA_PARTITION := true
 
 -include vendor/lineage/config/BoardConfigReservedSize.mk
 
-# Stock vendor-side images (copied by extract-images.sh), used as they are except
-# vendor_dlkm.img, which gets the fixes in patch-images.py. The vendor partition itself is built from
-# vendor/xiaomi/emerald (stock 305 blobs + our files), see "vendor image" below.
-BOARD_PREBUILT_VENDOR_DLKMIMAGE := $(IMAGES_PATH)/vendor_dlkm.patched.img
+# Stock 308 DLKM images are included in the private vendor snapshot, so the build
+# server needs no stock download or image patching step. The vendor partition
+# itself is built from the extracted files, see "vendor image" below.
+# The 308 snapshot supplies the unmodified stock DLKM set. The 305-specific
+# LVTS replacement is not applied implicitly; revalidate it before enabling it.
+BOARD_PREBUILT_VENDOR_DLKMIMAGE := $(IMAGES_PATH)/vendor_dlkm.img
 BOARD_PREBUILT_ODM_DLKMIMAGE := $(IMAGES_PATH)/odm_dlkm.img
 BOARD_PREBUILT_SYSTEM_DLKMIMAGE := $(IMAGES_PATH)/system_dlkm.img
 
 # Vendor image: built from the blobs (vendor/xiaomi/emerald) as erofs, the same size and format as the
-# stock one (777347072 bytes, EROFS+LZ4), so it fits the super partition the phone already has.
+# stock 308 one (774062080 bytes, EROFS+LZ4).
 BOARD_VENDORIMAGE_FILE_SYSTEM_TYPE := erofs
-BOARD_VENDORIMAGE_PARTITION_SIZE := 777347072
+BOARD_VENDORIMAGE_PARTITION_SIZE := 774062080
 
 # Vendor image in target-files: the standard build switch (build/make/core/Makefile, copy-image-and-
 # generate-map) that makes the packaging *depend* on the image this build produced and copy it into
@@ -209,7 +211,7 @@ BOARD_VENDOR_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/vendor
 SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/private
 
 # Security patch level (stock vendor)
-VENDOR_SECURITY_PATCH := 2026-06-05
+VENDOR_SECURITY_PATCH := 2026-09-05
 
 # Verified Boot (as LineageOS daylight/jagar; verification off, the bootloader is unlocked)
 BOARD_AVB_ENABLE := true
