@@ -136,6 +136,12 @@ PRODUCT_VENDOR_PROPERTIES += \
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/recovery/root/init.recovery.mt6789.rc:$(TARGET_COPY_OUT_RECOVERY)/root/init.recovery.mt6789.rc
 
+# Allow stock vendor blobs (libwifi-hal, libwifi-system-iface) to override platform
+# install rules via PRODUCT_COPY_FILES without Soong symbols/ collisions.
+PRODUCT_COPY_FILES += \
+    vendor/xiaomi/emerald/proprietary/vendor/lib64/libwifi-hal.so:$(TARGET_COPY_OUT_VENDOR)/lib64/libwifi-hal.so \
+    vendor/xiaomi/emerald/proprietary/vendor/lib64/libwifi-system-iface.so:$(TARGET_COPY_OUT_VENDOR)/lib64/libwifi-system-iface.so
+
 # MediaTek system-side frameworks and overlays (LineageOS hardware/mediatek)
 ENABLE_VENDOR_RIL_SERVICE := true
 

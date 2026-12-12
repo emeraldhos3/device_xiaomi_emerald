@@ -243,6 +243,8 @@ BOARD_AVB_VBMETA_VENDOR_ROLLBACK_INDEX_LOCATION := 3
 # as files, they do not participate in the build (no shared_libs of their own, no stripping).
 BUILD_BROKEN_VINTF_PRODUCT_COPY_FILES := true
 BUILD_BROKEN_ELF_PREBUILT_PRODUCT_COPY_FILES := true
+# Allow stock vendor blobs (libaedv, libladder, 15 soundfx/*.so) to override platform/MTK install rules.
+BUILD_BROKEN_DUP_RULES := true
 
 # Framework matrices: stock system and product fragments (Xiaomi/MediaTek vendor HALs).
 DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE := \
