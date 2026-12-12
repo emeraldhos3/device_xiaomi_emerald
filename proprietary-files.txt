@@ -1,5 +1,6 @@
-# System-side MediaTek blobs from stock OS3.0.305.0.WNFMIXM system_ext (vendor-side files are not
-# listed: vendor, vendor_dlkm, odm_dlkm and system_dlkm ship as the stock images).
+# Selected system-side and vendor files from stock OS3.0.305.0.WNFMIXM.
+# Vendor files are listed below; DLKM partition images are handled separately.
+# This inherited list has not yet been audited against OS3.0.308.0.WNFMIXM.
 # Selection as LineageOS motorola/mt6768-common and xelex/Q25, without the video call service (see IMS).
 # Not taken: the stock audio parameter parser (system_ext/bin/hw/android.hardware.audio.parameter_parser.service).
 # It links android.hardware.audio.core-V3 while LineageOS 23.2 and 24.0 build V4, and audioserver only uses it when

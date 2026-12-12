@@ -3,9 +3,12 @@
 # SPDX-FileCopyrightText: The LineageOS Project
 # SPDX-License-Identifier: Apache-2.0
 #
-# Extracts the system-side MediaTek blobs (proprietary-files.txt) and the firmware images
-# (proprietary-firmware.txt) from a stock OS3.0.305.0.WNFMIXM dump. The vendor-side partitions
-# come as whole stock images, see extract-images.sh.
+# Device configuration for the official LineageOS extract-utils backend.
+# Use extract-files.sh to run from any working directory.
+# proprietary-files.txt selects files; proprietary-firmware.txt selects firmware.
+# The current lists describe the inherited OS3.0.305.0.WNFMIXM donor. Auditing
+# and updating them for OS3.0.308.0.WNFMIXM is a separate migration step.
+# DLKM partition images are handled separately by extract-images.sh.
 #
 
 from extract_utils.fixups_blob import (
