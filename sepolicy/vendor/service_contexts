@@ -25,7 +25,7 @@ vendor.xiaomi.hardware.cld_aidl.ICld/default                      u:object_r:hal
 vendor.xiaomi.hardware.displayfeature_aidl.IDisplayFeature/default u:object_r:vendor_hal_displayfeature_xiaomi_service:s0
 vendor.xiaomi.hw.touchfeature.ITouchFeature/default               u:object_r:hal_touchfeature_xiaomi_service:s0
 vendor.xiaomi.hardware.fingerprintextension.IXiaomiFingerprint/default u:object_r:vendor_hal_fingerprint_service_xiaomi:s0
-vendor.tms.tmsnfc_aidl.ITmsNfc/default                            u:object_r:tmsnfc_aidl_service:s0
+# (removed duplicate: vendor.tms.tmsnfc_aidl.ITmsNfc/default is labeled hal_nfc_service in sepolicy_vndr)
 # vendor.nxp.nxpnfc_aidl.INxpNfc/default — уже размечен hal_nfc_service в
 # device/mediatek/sepolicy_vndr/base/vendor/service_contexts:2 (B32: убран дубль ключа).
 

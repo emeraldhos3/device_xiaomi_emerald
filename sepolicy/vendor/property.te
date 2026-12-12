@@ -28,3 +28,6 @@ typeattribute vendor_mtkcam_prop mtk_core_property_type;
 # --- B47 P0: панель (сток 305 vendor_property_contexts:1069, vendor_public_prop).
 # vendor.panel.vendor=23, vendor.panel.display=12, vendor.panel.touch_vendor=3.
 vendor_public_prop(vendor_panel_info_prop)
+
+# --- B67: ro.vendor.oem.* / ro.vendor.boot.* (initprop_bin, stock CIL vendor_public_prop).
+vendor_public_prop(vendor_initprop_bin_prop)

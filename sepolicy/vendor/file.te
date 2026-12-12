@@ -40,3 +40,8 @@ type camera_vendor_data_file, file_type, data_file_type;
 # тип mi_ic_data_file из стокового CIL: file_type + data_file_type).
 # AVC: MI_RIC setattr на каталоге, сейчас он vendor_data_file.
 type mi_ic_data_file, file_type, data_file_type;
+
+# --- B67: types from stock CIL (previously in device/mediatek/sepolicy_vndr fork)
+type gsort_block_device, dev_type;
+type audio_socket, file_type;
+type frs_socket, file_type;
