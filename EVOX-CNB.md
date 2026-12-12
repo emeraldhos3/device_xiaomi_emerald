@@ -29,14 +29,20 @@ presence is not an instruction to install them or to replace EvoX applications.
 Run the following on the **build server**, from a new Android checkout directory:
 
 ```bash
-repo init -u https://github.com/Evolution-X/manifest -b cnb --git-lfs
-mkdir -p .repo/local_manifests
-curl --fail --location \
-  https://raw.githubusercontent.com/emeraldhos3/device_xiaomi_emerald/evox-cnb/manifests/emerald-cnb.xml \
-  -o .repo/local_manifests/emerald.xml
-repo sync -c -j4 --no-clone-bundle --no-tags
+repo init -u https://github.com/emeraldhos3/manifest -b cnb --git-lfs
+repo sync -c -j4 --jobs-checkout=1 --no-clone-bundle --no-tags
 ./vendor/xiaomi/emerald/verify.sh
 ```
+
+The published [emeraldhos3 manifest](https://github.com/emeraldhos3/manifest/tree/cnb)
+is a real fork of the official Evolution-X cnb manifest and includes our five
+projects directly. Its README provides separate Ubuntu 24.04 environment setup
+and source-sync scripts, terminal completion/failure alerts, and authentication
+instructions. Neither script starts a build.
+
+Do not add this device's additive local manifest on top of emeraldhos3/manifest:
+that would duplicate its integrated projects. The local manifest remains available
+for someone intentionally using an unmodified official EvoX manifest instead.
 
 The private vendor project requires GitHub SSH read access on the server. No token
 is embedded in the manifest. The vendor snapshot itself uses ordinary Git, not LFS;
