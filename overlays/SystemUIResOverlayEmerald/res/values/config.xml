@@ -3,9 +3,9 @@
     SPDX-License-Identifier: Apache-2.0
 -->
 <resources>
-    <!-- Display supports DOZE and DOZE_SUSPEND power modes -->
+    <!-- Display supports DOZE, but DOZE_SUSPEND corrupts the panel after ~2s (vertical stripes / blank) -->
     <bool name="doze_display_state_supported">true</bool>
-    <bool name="doze_suspend_display_state_supported">true</bool>
+    <bool name="doze_suspend_display_state_supported">false</bool>
 
     <!-- Cap keyguard refresh rate to 60 Hz -->
     <integer name="config_keyguardMaxRefreshRate">60</integer>
