@@ -274,6 +274,7 @@ cc_library_shared {
 
 cc_library_shared {
     name: "emerald_vendor_deps_31",
+    enabled: false,
     vendor: true,
     srcs: ["anchor.c"],
     compile_multilib: "64",
