@@ -106,3 +106,8 @@ ro.vendor.oem.wifimac                  u:object_r:vendor_initprop_bin_prop:s0
 ro.vendor.oem.btmac                    u:object_r:vendor_initprop_bin_prop:s0
 ro.vendor.ril.factory_id               u:object_r:vendor_initprop_bin_prop:s0
 ro.vendor.oem.ctacode                  u:object_r:vendor_initprop_bin_prop:s0
+
+# MTK power service writes these on touch/frame decisions (13 December AVCs).
+# Reuse the boostfwk family type already granted set_prop in b65_enforcing_gaps.te.
+vendor.boostfwk.sbb.touch.duration     u:object_r:vendor_mtk_boostfwk_prop:s0 exact string
+vendor.boostfwk.frame.decision         u:object_r:vendor_mtk_boostfwk_prop:s0 exact string

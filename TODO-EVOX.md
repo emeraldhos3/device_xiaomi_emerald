@@ -23,9 +23,9 @@ standard shared LOS MTK projects. No local ROM build is authorized.
 
 ## Deferred compatibility decisions
 
-- [ ] AEE consumers: inspect 308 imports before dropping diagnostic daemons/crypto wrappers.
-- [ ] libaudioutils mutex_get_enable_flag: implement device-side compat only if needed.
-- [ ] tinyxml2 old vendor ABI: deferred, not assumed compatible with the platform version.
+- [x] Add source CRYPTO_MUTEX lock compat for the two audited AEE consumers; retain daemons and validate on the next boot.
+- [x] Select EvoX libaudioutils_shim and add it to both audited audio-core ELF dependencies; next-build audio validation remains open.
+- [x] Keep 308 tinyxml2 under its own SONAME and redirect audited blob consumers; next-build CFI/runtime validation remains open.
 - [ ] libmnl distinct MTK/netfilter APIs: choose path/SONAME handling after consumer audit.
 - [ ] Wi-Fi library conflicts: evaluate proper preferred-prebuilt selection and source variants.
 - [ ] Shared MTK health/InCallService/interfaces/thermal/config adaptations: deferred.
@@ -43,19 +43,19 @@ standard Aperture app selected by EvoX.
 
 ## Confirmed by the 12 December ADB/source audit
 
-- [ ] Base EvoX IVibrator lookup accepts default, whereas the device and 308
-      manifest use vibratorfeature. Resolve the service contract before claiming
-      working vibration; changing a VINTF name alone does not rename registration.
-- [ ] 308 audio HAL imports mutex_get_enable_flag. EvoX already provides
-      libaudioutils_shim in hardware/lineage/compat; evaluate adding it as a vendor
-      package and ELF dependency instead of writing a new shim or forking system/media.
+- [x] Open awinic HAL from 8b3f7c0 registers IVibrator/default. Stock vibrator
+      executable, init rc files and VINTF fragment are excluded from extraction.
+      A fresh source build still needs device verification.
+- [x] 308 audio HAL mutex_get_enable_flag: EvoX libaudioutils_shim is selected and
+      added as DT_NEEDED to ARM32/64 core implementations during extraction.
+      See build/BOOT-FIXES.md; runtime audio validation remains open.
 - [ ] Base EvoX AudioFlinger lacks the inherited simulate_device_connections property
       hook. The existing property is not evidence that the workaround is active.
 - [ ] Base EvoX LightsService sends 8-bit RGB; the inherited 12-bit light-HAL setting
       requires a compatible implementation or an explicitly evaluated alternate path.
-- [ ] 308 AEE binaries still import the legacy C CRYPTO_MUTEX names. Re-evaluate the
-      diagnostic-daemon exclusion versus compatibility plan; do not delete libaedv
-      solely because AEE daemons are diagnostic (HWC/power still depend on it).
+- [x] 308 AEE legacy C CRYPTO_MUTEX imports use libemerald_crypto_compat through
+      explicit extraction fixups. libaedv is retained; no blanket daemon removal.
+      The next source build still needs a device test.
 - [ ] The working phone exposes the LVTS reinit parameter; stock 308 ELF has no __param section, unlike the stored patched module.
       This proves a module-interface difference, not whether 308 resume is broken.
       Do not equate stock DLKM selection with retaining the earlier fix; full

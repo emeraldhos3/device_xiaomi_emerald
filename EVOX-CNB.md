@@ -40,6 +40,7 @@ Run the following on the **build server**, from a new Android checkout directory
 ```bash
 repo init -u https://github.com/emeraldhos3/manifest -b cnb --git-lfs
 repo sync -c -j4 --jobs-checkout=1 --no-clone-bundle --no-tags
+./device/xiaomi/emerald/build/apply-patches.sh
 ./vendor/xiaomi/emerald/verify.sh
 ```
 
@@ -64,7 +65,7 @@ another project onto one of these paths. The combined manifest already supplies:
 |---|---|
 | device/xiaomi/emerald | emeraldhos3/device_xiaomi_emerald, evox-cnb |
 | device/xiaomi/emerald-kernel | emeraldhos3/kernel_xiaomi_emerald, pinned b1b898a |
-| vendor/xiaomi/emerald | private emeraldhos3/vendor_xiaomi_emerald, pinned 3647aa7 |
+| vendor/xiaomi/emerald | private emeraldhos3/vendor_xiaomi_emerald, pinned cea6a3a |
 | hardware/mediatek | official LineageOS/android_hardware_mediatek, lineage-24.0 |
 | device/mediatek/sepolicy_vndr | official LineageOS/android_device_mediatek_sepolicy_vndr, lineage-24.0 |
 
@@ -112,9 +113,11 @@ module/install-path, SELinux and VINTF issues. Existing tinyxml2, crypto/audio A
 compatibility and Wi-Fi vendor-path concerns remain open. No old platform patch
 set has been silently applied to EvoX.
 
-Resource overlays do not implement absent framework logic. Properties for the old
-12-bit brightness/audio-simulation/GED hooks remain inherited device settings and
-must be compared with the actual EvoX implementations before runtime claims.
+The source integration described in build/BOOT-FIXES.md now supplies 12-bit
+LightsService support, vendor dependency anchors and targeted tinyxml2/audio/crypto
+compatibility. Run build/apply-patches.sh after sync. These changes still require
+a fresh server build/device test. Audio-simulation/GED hooks remain separate
+unresolved platform assumptions; resource overlays do not implement them.
 The mi_display rule is now provided by rootdir/etc/ueventd.emerald.rc at
 vendor/odm/etc/ueventd.rc, using the standard ODM import. It still needs a boot
 test. Stock-DLKM LVTS behavior remains pending; successful compilation alone will

@@ -11,7 +11,11 @@
 # The private vendor snapshot also supplies the stock DLKM images.
 #
 
+import json
+from pathlib import Path
+
 from extract_utils.fixups_blob import (
+    blob_fixup,
     blob_fixups_user_type,
 )
 from extract_utils.main import (
@@ -23,8 +27,19 @@ namespace_imports = [
     'hardware/mediatek',
 ]
 
-blob_fixups: blob_fixups_user_type = {
-}  # fmt: skip
+# Explicit donor-audited consumers: do not inject shims into unrelated ELF files.
+blob_fixups: blob_fixups_user_type = {}
+for filename, changes in json.loads(
+    (Path(__file__).parent / 'compat/blob-fixups.json').read_text()
+).items():
+    fixup = blob_fixup()
+    for old, new in changes.get('replace_needed', {}).items():
+        fixup.replace_needed(old, new)
+    for needed in changes.get('add_needed', []):
+        fixup.add_needed(needed)
+    if changes.get('fix_soname'):
+        fixup.fix_soname()
+    blob_fixups[filename] = fixup
 
 module = ExtractUtilsModule(
     'emerald',

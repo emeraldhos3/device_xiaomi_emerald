@@ -1,0 +1,2 @@
+# Unified diffs contain intentional context prefixes before Makefile tabs.
+*.patch -whitespace

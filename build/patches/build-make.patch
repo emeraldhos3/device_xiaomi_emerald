@@ -1,0 +1,151 @@
+--- a/core/Makefile
++++ b/core/Makefile
+@@ -1316,7 +1316,9 @@
+ 	$(addprefix --second ,$(INSTALLED_2NDBOOTLOADER_TARGET))
+ 
+ ifneq ($(BUILDING_INIT_BOOT_IMAGE),true)
++ifneq ($(BOARD_MOVE_GENERIC_RAMDISK_TO_VENDOR_BOOT),true)
+   INTERNAL_BOOTIMAGE_ARGS += --ramdisk $(INSTALLED_RAMDISK_TARGET)
++endif
+ endif
+ 
+ ifndef BUILDING_VENDOR_BOOT_IMAGE
+@@ -1653,8 +1655,21 @@
+ endif
+ endif
+ 
++# Some MTK bootloaders only pass vendor_boot to the kernel. Keep the generic
++# first-stage init/snapuserd payload in its platform fragment, including in OTAs.
++ifeq ($(BOARD_MOVE_GENERIC_RAMDISK_TO_VENDOR_BOOT),true)
++ifneq ($(BUILDING_VENDOR_BOOT_IMAGE),true)
++$(error BOARD_MOVE_GENERIC_RAMDISK_TO_VENDOR_BOOT requires vendor_boot)
++endif
++ifeq ($(BUILDING_INIT_BOOT_IMAGE),true)
++$(error BOARD_MOVE_GENERIC_RAMDISK_TO_VENDOR_BOOT is incompatible with init_boot)
++endif
++$(INTERNAL_VENDOR_RAMDISK_TARGET): $(INSTALLED_RAMDISK_TARGET)
++$(INTERNAL_VENDOR_RAMDISK_TARGET): PRIVATE_ADDITIONAL_DIR += $(TARGET_RAMDISK_OUT)
++endif
++
+ $(INTERNAL_VENDOR_RAMDISK_TARGET): $(MKBOOTFS) $(INTERNAL_VENDOR_RAMDISK_FILES) | $(COMPRESSION_COMMAND_DEPS)
+-	$(MKBOOTFS) -d $(TARGET_OUT) $(TARGET_VENDOR_RAMDISK_OUT) $(PRIVATE_ADDITIONAL_DIR) | $(COMPRESSION_COMMAND) > $@
++	$(MKBOOTFS) $(if $(filter true,$(BOARD_MOVE_GENERIC_RAMDISK_TO_VENDOR_BOOT)),-n $(RAMDISK_NODE_LIST)) -d $(TARGET_OUT) $(TARGET_VENDOR_RAMDISK_OUT) $(PRIVATE_ADDITIONAL_DIR) | $(COMPRESSION_COMMAND) > $@
+ 
+ INSTALLED_VENDOR_RAMDISK_TARGET := $(PRODUCT_OUT)/vendor_ramdisk.img
+ $(INSTALLED_VENDOR_RAMDISK_TARGET): $(INTERNAL_VENDOR_RAMDISK_TARGET)
+@@ -3036,6 +3051,9 @@
+ 
+ # The debug vendor ramdisk combines vendor ramdisk and debug ramdisk.
+ INTERNAL_DEBUG_VENDOR_RAMDISK_SRC_DIRS := $(TARGET_VENDOR_RAMDISK_OUT)
++ifeq ($(BOARD_MOVE_GENERIC_RAMDISK_TO_VENDOR_BOOT),true)
++INTERNAL_DEBUG_VENDOR_RAMDISK_SRC_DIRS += $(TARGET_RAMDISK_OUT)
++endif
+ INTERNAL_DEBUG_VENDOR_RAMDISK_SRC_DEPS := $(INTERNAL_VENDOR_RAMDISK_TARGET)
+ 
+ # Exclude recovery files in the default vendor ramdisk if including a standalone
+@@ -3071,7 +3089,7 @@
+ $(INTERNAL_VENDOR_DEBUG_RAMDISK_TARGET): $(MKBOOTFS) | $(COMPRESSION_COMMAND_DEPS)
+ 	$(hide) rm -f $@
+ 	$(hide) mkdir -p $(dir $@)
+-	$(MKBOOTFS) -d $(TARGET_OUT) $(INTERNAL_DEBUG_VENDOR_RAMDISK_SRC_DIRS) | $(COMPRESSION_COMMAND) > $@
++	$(MKBOOTFS) $(if $(filter true,$(BOARD_MOVE_GENERIC_RAMDISK_TO_VENDOR_BOOT)),-n $(RAMDISK_NODE_LIST)) -d $(TARGET_OUT) $(INTERNAL_DEBUG_VENDOR_RAMDISK_SRC_DIRS) | $(COMPRESSION_COMMAND) > $@
+ 
+ INSTALLED_VENDOR_DEBUG_RAMDISK_TARGET := $(PRODUCT_OUT)/vendor_ramdisk-debug.img
+ $(INSTALLED_VENDOR_DEBUG_RAMDISK_TARGET): $(INTERNAL_VENDOR_DEBUG_RAMDISK_TARGET)
+@@ -3363,7 +3381,7 @@
+ $(INTERNAL_VENDOR_TEST_HARNESS_RAMDISK_TARGET): $(MKBOOTFS) | $(COMPRESSION_COMMAND_DEPS)
+ 	$(hide) rm -f $@
+ 	$(hide) mkdir -p $(dir $@)
+-	$(MKBOOTFS) -d $(TARGET_OUT) $(INTERNAL_TEST_HARNESS_VENDOR_RAMDISK_SRC_DIRS) | $(COMPRESSION_COMMAND) > $@
++	$(MKBOOTFS) $(if $(filter true,$(BOARD_MOVE_GENERIC_RAMDISK_TO_VENDOR_BOOT)),-n $(RAMDISK_NODE_LIST)) -d $(TARGET_OUT) $(INTERNAL_TEST_HARNESS_VENDOR_RAMDISK_SRC_DIRS) | $(COMPRESSION_COMMAND) > $@
+ 
+ INSTALLED_VENDOR_TEST_HARNESS_RAMDISK_TARGET := $(PRODUCT_OUT)/vendor_ramdisk-test-harness.img
+ $(INSTALLED_VENDOR_TEST_HARNESS_RAMDISK_TARGET): $(INTERNAL_VENDOR_TEST_HARNESS_RAMDISK_TARGET)
+@@ -4185,6 +4203,7 @@
+ # Install vendor/etc/linker.config.pb with PRODUCT_VENDOR_LINKER_CONFIG_FRAGMENTS and SOONG_STUB_VENDOR_LIBRARIES
+ vendor_linker_config_file := $(TARGET_OUT_VENDOR)/etc/linker.config.pb
+ $(vendor_linker_config_file): private_linker_config_fragments := $(PRODUCT_VENDOR_LINKER_CONFIG_FRAGMENTS)
++$(vendor_linker_config_file): private_stub_vendor_libraries := $(filter-out $(addsuffix .so,$(BOARD_VENDOR_LINKER_CONFIG_EXCLUDED_STUB_LIBS)),$(SOONG_STUB_VENDOR_LIBRARIES))
+ $(vendor_linker_config_file): $(INTERNAL_VENDORIMAGE_FILES) $(PRODUCT_VENDOR_LINKER_CONFIG_FRAGMENTS) | $(HOST_OUT_EXECUTABLES)/conv_linker_config
+ 	@echo Creating linker config: $@
+ 	@mkdir -p $(dir $@)
+@@ -4193,7 +4212,7 @@
+ 		--source $(call normalize-path-list,$(private_linker_config_fragments)) \
+ 		--output $@
+ 	$(HOST_OUT_EXECUTABLES)/conv_linker_config systemprovide --source $@ \
+-		--output $@ --value "$(SOONG_STUB_VENDOR_LIBRARIES)" --system "$(TARGET_OUT_VENDOR)"
++		--output $@ --value "$(private_stub_vendor_libraries)" --system "$(TARGET_OUT_VENDOR)"
+ $(call define declare-0p-target,$(vendor_linker_config_file),)
+ INTERNAL_VENDORIMAGE_FILES += $(vendor_linker_config_file)
+ ALL_DEFAULT_INSTALLED_MODULES += $(vendor_linker_config_file)
+@@ -6108,6 +6127,10 @@
+ 	$(call pretty,"Target misc_info.txt: $@")
+ 	$(hide) echo "recovery_api_version=$(RECOVERY_API_VERSION)" >> $@
+ 	$(hide) echo "fstab_version=$(RECOVERY_FSTAB_VERSION)" >> $@
++ifeq ($(BOARD_MOVE_GENERIC_RAMDISK_TO_VENDOR_BOOT),true)
++	$(hide) echo "gki_boot_image_without_ramdisk=true" >> $@
++	$(hide) echo "generic_ramdisk_in_vendor_boot=true" >> $@
++endif
+ ifdef BOARD_FLASH_BLOCK_SIZE
+ 	$(hide) echo "blocksize=$(BOARD_FLASH_BLOCK_SIZE)" >> $@
+ endif
+@@ -6583,6 +6606,9 @@
+ 
+ ifdef BUILDING_VENDOR_BOOT_IMAGE
+   $(BUILT_TARGET_FILES_DIR): $(INTERNAL_VENDOR_RAMDISK_FILES)
++ifeq ($(BOARD_MOVE_GENERIC_RAMDISK_TO_VENDOR_BOOT),true)
++  $(BUILT_TARGET_FILES_DIR): $(INSTALLED_RAMDISK_TARGET)
++endif
+   $(BUILT_TARGET_FILES_DIR): $(INTERNAL_VENDOR_RAMDISK_FRAGMENT_TARGETS)
+   $(BUILT_TARGET_FILES_DIR): $(INTERNAL_VENDOR_BOOTCONFIG_TARGET)
+   # The vendor ramdisk may be built from the recovery ramdisk.
+@@ -6809,8 +6835,10 @@
+ 	$(hide) mkdir -p $(zip_root)/BOOT
+ 	@# If we are using recovery as boot, this is already done when processing recovery.
+ ifneq ($(BOARD_USES_RECOVERY_AS_BOOT),true)
++ifneq ($(BOARD_MOVE_GENERIC_RAMDISK_TO_VENDOR_BOOT),true)
+ 	$(hide) $(call package_files-copy-root, \
+ 	    $(TARGET_RAMDISK_OUT),$(zip_root)/BOOT/RAMDISK)
++endif
+ ifdef INSTALLED_KERNEL_TARGET
+ 	$(hide) cp $(INSTALLED_KERNEL_TARGET) $(zip_root)/BOOT/
+ endif
+@@ -6839,6 +6867,10 @@
+ 	mkdir -p $(zip_root)/VENDOR_BOOT
+ 	$(call package_files-copy-root, \
+ 	    $(TARGET_VENDOR_RAMDISK_OUT),$(zip_root)/VENDOR_BOOT/RAMDISK)
++ifeq ($(BOARD_MOVE_GENERIC_RAMDISK_TO_VENDOR_BOOT),true)
++	$(call package_files-copy-root, \
++	    $(TARGET_RAMDISK_OUT),$(zip_root)/VENDOR_BOOT/RAMDISK)
++endif
+ ifdef INSTALLED_DTBIMAGE_TARGET
+ ifneq ($(BUILDING_VENDOR_KERNEL_BOOT_IMAGE),true)
+ 	cp $(INSTALLED_DTBIMAGE_TARGET) $(zip_root)/VENDOR_BOOT/dtb
+@@ -7172,7 +7204,11 @@
+ 	$(hide) $(call fs_config,$(zip_root)/SYSTEM_DLKM,system_dlkm/) > $(zip_root)/META/system_dlkm_filesystem_config.txt
+ endif
+ 	@# BOOT/RAMDISK contains the first stage and recovery ramdisk.
++ifeq ($(BOARD_MOVE_GENERIC_RAMDISK_TO_VENDOR_BOOT),true)
++	$(hide) touch $(zip_root)/META/boot_filesystem_config.txt
++else
+ 	$(hide) $(call fs_config,$(zip_root)/BOOT/RAMDISK,) > $(zip_root)/META/boot_filesystem_config.txt
++endif
+ ifdef BUILDING_INIT_BOOT_IMAGE
+ 	$(hide) $(call package_files-copy-root, $(TARGET_RAMDISK_OUT),$(zip_root)/INIT_BOOT/RAMDISK)
+ 	$(hide) $(call fs_config,$(zip_root)/INIT_BOOT/RAMDISK,) > $(zip_root)/META/init_boot_filesystem_config.txt
+--- a/tools/releasetools/common.py
++++ b/tools/releasetools/common.py
+@@ -2049,7 +2049,12 @@
+   img = tempfile.NamedTemporaryFile()
+ 
+   ramdisk_format = GetRamdiskFormat(info_dict)
+-  ramdisk_img = _MakeRamdisk(sourcedir, fs_config_file=fs_config_file, ramdisk_format=ramdisk_format)
++  dev_node_file = None
++  if (partition_name == "vendor_boot" and
++      info_dict.get("generic_ramdisk_in_vendor_boot") == "true"):
++    dev_node_file = os.path.join(os.path.dirname(sourcedir), "META", "ramdisk_node_list")
++  ramdisk_img = _MakeRamdisk(sourcedir, fs_config_file=fs_config_file,
++                             dev_node_file=dev_node_file, ramdisk_format=ramdisk_format)
+ 
+   # use MKBOOTIMG from environ, or "mkbootimg" if empty or not set
+   mkbootimg = os.getenv('MKBOOTIMG') or "mkbootimg"

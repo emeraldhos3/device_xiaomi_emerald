@@ -1,0 +1,9 @@
+// SPDX-License-Identifier: Apache-2.0
+cc_library_shared {
+    name: "libemerald_crypto_compat",
+    vendor: true,
+    srcs: ["crypto_mutex.cpp"],
+    compile_multilib: "both",
+    stl: "none",
+    cflags: ["-Wall", "-Wextra", "-Werror", "-fvisibility=hidden"],
+}

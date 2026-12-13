@@ -1,0 +1,133 @@
+{
+  "vendor/bin/aee_aedv64_v2": {
+    "add_needed": [
+      "libemerald_crypto_compat.so"
+    ]
+  },
+  "vendor/bin/aee_dumpstatev_v2": {
+    "add_needed": [
+      "libemerald_crypto_compat.so"
+    ]
+  },
+  "vendor/bin/hw/vendor.xiaomi.sensor.citsensorservice.aidl": {
+    "replace_needed": {
+      "libtinyxml2.so": "libtinyxml2_emerald.so"
+    }
+  },
+  "vendor/lib/android.hardware.audio.core-impl-mediatek.so": {
+    "add_needed": [
+      "libaudioutils_shim.so"
+    ]
+  },
+  "vendor/lib/hw/android.hardware.audio.effect.aidl-impl-mediatek.so": {
+    "replace_needed": {
+      "libtinyxml2.so": "libtinyxml2_emerald.so"
+    }
+  },
+  "vendor/lib/hw/audio.primary.mediatek.so": {
+    "replace_needed": {
+      "libtinyxml2.so": "libtinyxml2_emerald.so"
+    }
+  },
+  "vendor/lib/hw/displayfeature.default.so": {
+    "replace_needed": {
+      "libtinyxml2.so": "libtinyxml2_emerald.so"
+    }
+  },
+  "vendor/lib/hw/mt6789/vendor.mediatek.hardware.pq_aidl-impl.so": {
+    "replace_needed": {
+      "libtinyxml2.so": "libtinyxml2_emerald.so"
+    }
+  },
+  "vendor/lib/lib_power_applist.so": {
+    "replace_needed": {
+      "libtinyxml2.so": "libtinyxml2_emerald.so"
+    }
+  },
+  "vendor/lib/libpowerhal.so": {
+    "replace_needed": {
+      "libtinyxml2.so": "libtinyxml2_emerald.so"
+    }
+  },
+  "vendor/lib/libpqxmlflagparser.so": {
+    "replace_needed": {
+      "libtinyxml2.so": "libtinyxml2_emerald.so"
+    }
+  },
+  "vendor/lib/libpqxmlparser.so": {
+    "replace_needed": {
+      "libtinyxml2.so": "libtinyxml2_emerald.so"
+    }
+  },
+  "vendor/lib/librt_extamp_intf.so": {
+    "replace_needed": {
+      "libtinyxml2.so": "libtinyxml2_emerald.so"
+    }
+  },
+  "vendor/lib/libtinyxml2_emerald.so": {
+    "fix_soname": true
+  },
+  "vendor/lib64/android.hardware.audio.core-impl-mediatek.so": {
+    "add_needed": [
+      "libaudioutils_shim.so"
+    ]
+  },
+  "vendor/lib64/hw/android.hardware.audio.effect.aidl-impl-mediatek.so": {
+    "replace_needed": {
+      "libtinyxml2.so": "libtinyxml2_emerald.so"
+    }
+  },
+  "vendor/lib64/hw/audio.primary.mediatek.so": {
+    "replace_needed": {
+      "libtinyxml2.so": "libtinyxml2_emerald.so"
+    }
+  },
+  "vendor/lib64/hw/displayfeature.default.so": {
+    "replace_needed": {
+      "libtinyxml2.so": "libtinyxml2_emerald.so"
+    }
+  },
+  "vendor/lib64/hw/hwcomposer.mtk_common.so": {
+    "replace_needed": {
+      "libtinyxml2.so": "libtinyxml2_emerald.so"
+    }
+  },
+  "vendor/lib64/hw/mt6789/vendor.mediatek.hardware.pq_aidl-impl.so": {
+    "replace_needed": {
+      "libtinyxml2.so": "libtinyxml2_emerald.so"
+    }
+  },
+  "vendor/lib64/lib_power_applist.so": {
+    "replace_needed": {
+      "libtinyxml2.so": "libtinyxml2_emerald.so"
+    }
+  },
+  "vendor/lib64/libpowerhal.so": {
+    "replace_needed": {
+      "libtinyxml2.so": "libtinyxml2_emerald.so"
+    }
+  },
+  "vendor/lib64/libpqxmlflagparser.so": {
+    "replace_needed": {
+      "libtinyxml2.so": "libtinyxml2_emerald.so"
+    }
+  },
+  "vendor/lib64/libpqxmlparser.so": {
+    "replace_needed": {
+      "libtinyxml2.so": "libtinyxml2_emerald.so"
+    }
+  },
+  "vendor/lib64/librt_extamp_intf.so": {
+    "replace_needed": {
+      "libtinyxml2.so": "libtinyxml2_emerald.so"
+    }
+  },
+  "vendor/lib64/libsilkybrightnesscore.so": {
+    "replace_needed": {
+      "libtinyxml2.so": "libtinyxml2_emerald.so"
+    }
+  },
+  "vendor/lib64/libtinyxml2_emerald.so": {
+    "fix_soname": true
+  }
+}

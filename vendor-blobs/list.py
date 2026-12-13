@@ -30,6 +30,11 @@ META = '/tmp/opencode/vendor305-meta.tsv'
 OUT = os.path.join(TREE, 'device/xiaomi/emerald/proprietary-files.txt')
 
 TREE_PROVIDED = {
+    '/bin/hw/vendor.xiaomi.hardware.vibratorfeature.service',
+    '/etc/init/vendor.xiaomi.hardware.vibratorfeature.service.rc',
+    '/etc/init/vendor.xiaomi.hardware.vibratorfeature@1.0-service.rc',
+    '/etc/vintf/manifest/vendor.xiaomi.hardware.vibratorfeature.service.xml',
+    '/etc/init/android.hardware.wifi.supplicant-service.rc',
     '/bin/hw/android.hardware.health-service.example',
     '/etc/vintf/manifest/android.hardware.health-service.example.xml',
     '/etc/media_profiles_V1_0.xml',

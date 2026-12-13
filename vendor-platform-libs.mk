@@ -50,20 +50,11 @@ PRODUCT_PACKAGES += \
     vndservicemanager \
     wlan_assistant
 
-# Тянут в /vendor 178 библиотек из DT_NEEDED файлов раздела (по одной в shared_libs на модуль,
-# разрядности — ровно нужные образу; транзитивные зависимости soong ставит сам). Модулей 178, а не один:
-# soong запрещает графу зависеть от двух версий одного aidl_interface, проверка транзитивная —
-# 17:14 упало на audio.effect V2+V3, 17:20 на graphics.common V6+V7, где V7 пришёл транзитивно.
-# 177 — из аудита DT_NEEDED; 180-й добавлен в B77: стоковый wpa_supplicant (блоб) импортирует
-# android.hardware.wifi.supplicant-V4-ndk.so и libkeystore-engine-wifi-hidl.so, а платформенный
-# бинарник, который их тянул, выключен.
-# Сами модули живут в vendor/xiaomi/emerald-platform-deps/ — не в этом дереве: зависимости
-# (libhidltransport, libhwbinder, libmnl) объявляют visibility //vendor:__subpackages__, а у нас
-# здесь soong_namespace, и soong падал на анализе. Каталог вне git-проектов: переживает repo sync,
-# копии файлов — scripts/templates/vendor-platform-deps в emerald-build; если его удалить, сборка
-# упадёт на «module emerald_vendor_deps_1 not found».
-# NOTE (EvoX first build): emerald_vendor_deps_1..180 removed because
-# vendor/xiaomi/emerald-platform-deps is absent; re-add after vendor DT_NEEDED audit.
+# Repo links the device-owned definitions below //vendor so dependencies with
+# //vendor:__subpackages__ visibility resolve without platform visibility changes.
+# Each anchor has ONE shared_libs entry: mixing AIDL versions in one graph fails.
+PRODUCT_SOONG_NAMESPACES += vendor/xiaomi/emerald-platform-deps
+$(call inherit-product, vendor/xiaomi/emerald-platform-deps/packages.mk)
 
 # Камера (B20): android.hardware.camera.common заморожен на V2 в форке hardware/interfaces
 # (emerald-lineage, ветка main) — только после заморозки платформа собирает vendor-вариант V2,

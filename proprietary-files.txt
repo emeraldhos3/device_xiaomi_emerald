@@ -158,7 +158,6 @@ vendor/bin/hw/vendor.xiaomi.hardware.displayfeature_aidl-service;MAKE_COPY_RULE_
 vendor/bin/hw/vendor.xiaomi.hardware.micharge-service;MAKE_COPY_RULE_ONLY
 vendor/bin/hw/vendor.xiaomi.hardware.mimd2;MAKE_COPY_RULE_ONLY
 vendor/bin/hw/vendor.xiaomi.hardware.misys.core-service;MAKE_COPY_RULE_ONLY
-vendor/bin/hw/vendor.xiaomi.hardware.vibratorfeature.service;MAKE_COPY_RULE_ONLY
 vendor/bin/hw/vendor.xiaomi.hw.touchfeature-service;MAKE_COPY_RULE_ONLY
 vendor/bin/hw/vendor.xiaomi.sensor.citsensorservice.aidl;MAKE_COPY_RULE_ONLY
 vendor/bin/hw/vtservice_aidl;MAKE_COPY_RULE_ONLY
@@ -819,7 +818,6 @@ vendor/etc/init/android.hardware.security.keymint.mitee@4.0-service.rc;MAKE_COPY
 vendor/etc/init/android.hardware.usb-aidl-service.mediatek.rc
 vendor/etc/init/android.hardware.usb.gadget-aidl-service.mediatek.rc
 vendor/etc/init/android.hardware.wifi-service-lazy.rc;MAKE_COPY_RULE_ONLY
-vendor/etc/init/android.hardware.wifi.supplicant-service.rc
 vendor/etc/init/atcid.rc
 vendor/etc/init/audiocmdservice_atci.rc
 vendor/etc/init/boardid.rc
@@ -937,8 +935,6 @@ vendor/etc/init/vendor.xiaomi.hardware.mimd2.rc
 vendor/etc/init/vendor.xiaomi.hardware.misys.core-service.rc
 vendor/etc/init/vendor.xiaomi.hardware.mlipay-miteeservice.rc
 vendor/etc/init/vendor.xiaomi.hardware.soterservice-service.rc
-vendor/etc/init/vendor.xiaomi.hardware.vibratorfeature.service.rc
-vendor/etc/init/vendor.xiaomi.hardware.vibratorfeature@1.0-service.rc;MAKE_COPY_RULE_ONLY
 vendor/etc/init/vendor.xiaomi.hardware.vsimapp-miteeservice.rc
 vendor/etc/init/vendor.xiaomi.hw.touchfeature-service.rc
 vendor/etc/init/vendor.xiaomi.sensor.citsensorservice.aidl.rc
@@ -1320,7 +1316,6 @@ vendor/etc/vintf/manifest/vendor.xiaomi.hardware.displayfeature_aidl-service.xml
 vendor/etc/vintf/manifest/vendor.xiaomi.hardware.micharge.xml
 vendor/etc/vintf/manifest/vendor.xiaomi.hardware.misys.common.xml
 vendor/etc/vintf/manifest/vendor.xiaomi.hardware.misys.core.xml
-vendor/etc/vintf/manifest/vendor.xiaomi.hardware.vibratorfeature.service.xml
 vendor/etc/vintf/manifest/vendor.xiaomi.hw.touchfeature-service.xml
 vendor/etc/vintf/manifest/vendor.xiaomi.sensor.citsensorservice.aidl.xml
 vendor/etc/virtual-spn-conf-by-efgid1.xml
@@ -4637,3 +4632,7 @@ vendor/res/images/lcd_test_01.png
 vendor/res/images/lcd_test_02.png
 vendor/res/sound/ringtone.wav
 vendor/res/sound/testpattern1.wav
+
+# Stock 308 tinyxml2 ABI for MTK power/HWC; source tinyxml2 keeps its own SONAME.
+vendor/lib/libtinyxml2.so:vendor/lib/libtinyxml2_emerald.so;MODULE=libtinyxml2_emerald;DISABLE_CHECKELF
+vendor/lib64/libtinyxml2.so:vendor/lib64/libtinyxml2_emerald.so;MODULE=libtinyxml2_emerald;DISABLE_CHECKELF

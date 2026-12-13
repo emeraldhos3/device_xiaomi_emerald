@@ -1,0 +1,41 @@
+--- a/services/core/java/com/android/server/lights/LightsService.java
++++ b/services/core/java/com/android/server/lights/LightsService.java
+@@ -19,6 +19,8 @@
+ import android.annotation.Nullable;
+ import android.app.ActivityManager;
+ import android.content.Context;
++import android.os.SystemProperties;
++import android.util.MathUtils;
+ import android.graphics.Color;
+ import android.hardware.light.HwLight;
+ import android.hardware.light.HwLightEffect;
+@@ -69,6 +71,11 @@
+     static final String TAG = "LightsService";
+     static final boolean DEBUG = false;
+ 
++    // Stock emerald MTK lights accepts a 12-bit DBV in color & 0xfff when
++    // this device property is enabled. RGB lights retain their normal encoding.
++    private static final boolean EMERALD_BACKLIGHT_12BIT =
++            !SystemProperties.get("ro.miui.ui.version.code").isEmpty();
++
+     // Priority for the system override session, higher than typical app priorities.
+     static final int DEFAULT_SYSTEM_SESSION_PRIORITY = 1_000;
+ 
+@@ -675,7 +682,16 @@
+                 }
+                 int brightnessInt = BrightnessSynchronizer.brightnessFloatToInt(brightness);
+                 int color = brightnessInt & 0x000000ff;
+-                color = 0xff000000 | (color << 16) | (color << 8) | color;
++                if (EMERALD_BACKLIGHT_12BIT && mHwLight.type == LightType.BACKLIGHT) {
++                    // Do not quantize through the 8-bit brightnessInt first.
++                    // Zero turns the panel off; positive brightness uses DBV 1..4095.
++                    int level = brightness > 0f
++                            ? 1 + Math.round(4094 * MathUtils.constrain(brightness, 0f, 1f))
++                            : 0;
++                    color = 0xff000000 | (color << 16) | level;
++                } else {
++                    color = 0xff000000 | (color << 16) | (color << 8) | color;
++                }
+                 setLightLocked(color, LIGHT_FLASH_NONE, 0, 0, brightnessMode);
+             }
+         }

@@ -72,8 +72,8 @@ PRODUCT_VENDOR_LINKER_CONFIG_FRAGMENTS += \
 # was added to provideLibs although the system image provides it too. linkerconfig treats that as
 # fatal ("duplicate: libcamera_metadata.so is provided by default and sphal in [system]"), leaves
 # /linkerconfig/ld.config.txt unwritten and keystore2 cannot start (29.11 boot, B24).
-PRODUCT_VENDOR_LINKER_CONFIG_EXCLUDED_STUB_LIBS += \
-    libcamera_metadata
+# Exclusion is a BoardConfig variable consumed by our small build/make patch.
+# PRODUCT_VENDOR_LINKER_CONFIG_EXCLUDED_STUB_LIBS is not supported by EvoX.
 
 # The three camera symlinks of the stock vendor.img whose names contain `@`: soong cannot use those
 # names for a module, so extract-utils leaves them out of proprietary-files.txt and
@@ -557,3 +557,24 @@ PRODUCT_PACKAGES += \
 # платформы на него нет. Сам файл лежит в блоб-репозитории (list.py: V3-ndk в FROM_SOURCE).
 PRODUCT_COPY_FILES += \
     vendor/xiaomi/emerald/proprietary/vendor/lib64/android.hardware.wifi-V3-ndk.so:$(TARGET_COPY_OUT_VENDOR)/lib64/hw/android.hardware.wifi-V3-ndk.so
+
+# No generic ramdisk is passed from boot by this bootloader. The vendor debug
+# image follows vendor_boot; a boot-debug image would reintroduce a boot ramdisk.
+PRODUCT_BUILD_DEBUG_BOOT_IMAGE := false
+
+# first-stage init tolerates an unformatted, formattable /metadata. The fs action
+# in stock init.mt6789.rc runs mount_all --early; fs_mgr formats it in SECOND stage
+# before late-fs/vold. Do not format metadata unconditionally in an init script.
+PRODUCT_PACKAGES += \
+    mke2fs \
+    e2fsdroid
+
+# Legacy vendor ABI: only audited consumers gain these DT_NEEDED entries during
+# extraction. Standard libcrypto/libaudioutils stay built from platform sources.
+PRODUCT_PACKAGES += \
+    libaudioutils_shim \
+    libemerald_crypto_compat
+
+# Device-owned Android 17 service credentials/capabilities (no stock rc duplicate).
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/rootdir/etc/init/android.hardware.wifi.supplicant-service.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/android.hardware.wifi.supplicant-service.rc

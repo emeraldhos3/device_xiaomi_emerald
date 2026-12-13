@@ -70,6 +70,16 @@ BOARD_BOOTCONFIG := \
     kernel.rcutree.enable_rcu_lazy=1 \
     kernel.rcupdate.rcu_cpu_stall_cputime=1
 
+# LK only forwards vendor_boot. Enabled by build/patches/build-make.patch;
+# the generic ramdisk is merged into its platform fragment, including target-files.
+ifneq ($(shell grep -Fq BOARD_MOVE_GENERIC_RAMDISK_TO_VENDOR_BOOT $(BUILD_SYSTEM)/Makefile && echo true),true)
+$(error Run device/xiaomi/emerald/build/apply-patches.sh after repo sync)
+endif
+ifneq ($(shell grep -Fq EMERALD_BACKLIGHT_12BIT frameworks/base/services/core/java/com/android/server/lights/LightsService.java && echo true),true)
+$(error Run device/xiaomi/emerald/build/apply-patches.sh after repo sync for the MTK backlight contract)
+endif
+BOARD_MOVE_GENERIC_RAMDISK_TO_VENDOR_BOOT := true
+BOARD_VENDOR_LINKER_CONFIG_EXCLUDED_STUB_LIBS := libcamera_metadata
 BOARD_MOVE_GSI_AVB_KEYS_TO_VENDOR_BOOT := true
 BOARD_RAMDISK_USE_LZ4 := true
 

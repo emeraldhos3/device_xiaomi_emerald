@@ -1,0 +1,730 @@
+{
+  "android.frameworks.sensorservice-V1-ndk": [
+    "32",
+    "64"
+  ],
+  "android.frameworks.sensorservice@1.0": [
+    "64"
+  ],
+  "android.frameworks.stats-V1-ndk": [
+    "64"
+  ],
+  "android.hardware.audio.common-V3-ndk": [
+    "32",
+    "64"
+  ],
+  "android.hardware.audio.common-V4-ndk": [
+    "32",
+    "64"
+  ],
+  "android.hardware.audio.common-util": [
+    "32",
+    "64"
+  ],
+  "android.hardware.audio.common@5.0": [
+    "32",
+    "64"
+  ],
+  "android.hardware.audio.common@6.0": [
+    "32",
+    "64"
+  ],
+  "android.hardware.audio.common@6.0-util": [
+    "32",
+    "64"
+  ],
+  "android.hardware.audio.core-V3-ndk": [
+    "32",
+    "64"
+  ],
+  "android.hardware.audio.core.sounddose-V3-ndk": [
+    "32",
+    "64"
+  ],
+  "android.hardware.audio.effect-V2-ndk": [
+    "32",
+    "64"
+  ],
+  "android.hardware.audio.effect-V3-ndk": [
+    "32",
+    "64"
+  ],
+  "android.hardware.audio.effect@6.0": [
+    "32",
+    "64"
+  ],
+  "android.hardware.audio@6.0": [
+    "32",
+    "64"
+  ],
+  "android.hardware.biometrics.common-V4-ndk": [
+    "64"
+  ],
+  "android.hardware.biometrics.common.thread": [
+    "64"
+  ],
+  "android.hardware.biometrics.common.util": [
+    "64"
+  ],
+  "android.hardware.biometrics.fingerprint-V4-ndk": [
+    "64"
+  ],
+  "android.hardware.bluetooth-V1-ndk": [
+    "64"
+  ],
+  "android.hardware.bluetooth.audio-V4-ndk": [
+    "32",
+    "64"
+  ],
+  "android.hardware.bluetooth.audio-V5-ndk": [
+    "32",
+    "64"
+  ],
+  "android.hardware.bluetooth.audio@2.0": [
+    "32",
+    "64"
+  ],
+  "android.hardware.bluetooth.audio@2.1": [
+    "32",
+    "64"
+  ],
+  "android.hardware.bluetooth.finder-V1-ndk": [
+    "64"
+  ],
+  "android.hardware.bluetooth.ranging-V1-ndk": [
+    "64"
+  ],
+  "android.hardware.boot-V1-ndk": [
+    "64"
+  ],
+  "android.hardware.boot@1.0": [
+    "64"
+  ],
+  "android.hardware.boot@1.1": [
+    "64"
+  ],
+  "android.hardware.camera.common-V1-ndk": [
+    "64"
+  ],
+  "android.hardware.camera.common-V2-ndk": [
+    "64"
+  ],
+  "android.hardware.camera.common@1.0": [
+    "64"
+  ],
+  "android.hardware.camera.device-V3-ndk": [
+    "64"
+  ],
+  "android.hardware.camera.device@1.0": [
+    "64"
+  ],
+  "android.hardware.camera.device@3.2": [
+    "64"
+  ],
+  "android.hardware.camera.device@3.3": [
+    "64"
+  ],
+  "android.hardware.camera.device@3.4": [
+    "64"
+  ],
+  "android.hardware.camera.device@3.5": [
+    "64"
+  ],
+  "android.hardware.camera.device@3.6": [
+    "64"
+  ],
+  "android.hardware.camera.metadata-V3-ndk": [
+    "64"
+  ],
+  "android.hardware.camera.provider-V3-ndk": [
+    "64"
+  ],
+  "android.hardware.camera.provider@2.4": [
+    "64"
+  ],
+  "android.hardware.camera.provider@2.5": [
+    "64"
+  ],
+  "android.hardware.camera.provider@2.6": [
+    "64"
+  ],
+  "android.hardware.common.fmq-V1-ndk": [
+    "32"
+  ],
+  "android.hardware.dumpstate-V1-ndk": [
+    "64"
+  ],
+  "android.hardware.gatekeeper-V1-ndk": [
+    "64"
+  ],
+  "android.hardware.gnss-V5-ndk": [
+    "64"
+  ],
+  "android.hardware.graphics.allocator-V2-ndk": [
+    "64"
+  ],
+  "android.hardware.graphics.allocator@2.0": [
+    "64"
+  ],
+  "android.hardware.graphics.allocator@3.0": [
+    "64"
+  ],
+  "android.hardware.graphics.allocator@4.0": [
+    "64"
+  ],
+  "android.hardware.graphics.bufferqueue@1.0": [
+    "64"
+  ],
+  "android.hardware.graphics.bufferqueue@2.0": [
+    "64"
+  ],
+  "android.hardware.graphics.common-V5-ndk": [
+    "64"
+  ],
+  "android.hardware.graphics.common-V6-ndk": [
+    "32",
+    "64"
+  ],
+  "android.hardware.graphics.common@1.0": [
+    "64"
+  ],
+  "android.hardware.graphics.common@1.1": [
+    "64"
+  ],
+  "android.hardware.graphics.common@1.2": [
+    "64"
+  ],
+  "android.hardware.graphics.composer3-V2-ndk": [
+    "64"
+  ],
+  "android.hardware.graphics.composer3-V3-ndk": [
+    "64"
+  ],
+  "android.hardware.graphics.composer3-V4-ndk": [
+    "64"
+  ],
+  "android.hardware.graphics.mapper@2.0": [
+    "64"
+  ],
+  "android.hardware.graphics.mapper@2.1": [
+    "64"
+  ],
+  "android.hardware.graphics.mapper@3.0": [
+    "64"
+  ],
+  "android.hardware.graphics.mapper@4.0": [
+    "64"
+  ],
+  "android.hardware.health-V1-ndk": [
+    "64"
+  ],
+  "android.hardware.keymaster-V4-ndk": [
+    "64"
+  ],
+  "android.hardware.keymaster@3.0": [
+    "64"
+  ],
+  "android.hardware.keymaster@4.0": [
+    "64"
+  ],
+  "android.hardware.light-V1-ndk": [
+    "64"
+  ],
+  "android.hardware.light-V2-ndk": [
+    "64"
+  ],
+  "android.hardware.media.bufferpool2-V2-ndk": [
+    "32",
+    "64"
+  ],
+  "android.hardware.media.bufferpool@2.0": [
+    "32",
+    "64"
+  ],
+  "android.hardware.media.c2-V1-ndk": [
+    "32",
+    "64"
+  ],
+  "android.hardware.media.c2@1.0": [
+    "64"
+  ],
+  "android.hardware.media.c2@1.1": [
+    "64"
+  ],
+  "android.hardware.media.c2@1.2": [
+    "64"
+  ],
+  "android.hardware.media.omx@1.0": [
+    "64"
+  ],
+  "android.hardware.media@1.0": [
+    "64"
+  ],
+  "android.hardware.nfc-V1-ndk": [
+    "64"
+  ],
+  "android.hardware.nfc@1.0": [
+    "32",
+    "64"
+  ],
+  "android.hardware.power-V4-ndk": [
+    "64"
+  ],
+  "android.hardware.power-V6-ndk": [
+    "64"
+  ],
+  "android.hardware.power@1.0": [
+    "32",
+    "64"
+  ],
+  "android.hardware.power@1.1": [
+    "64"
+  ],
+  "android.hardware.power@1.2": [
+    "64"
+  ],
+  "android.hardware.radio-V4-ndk": [
+    "64"
+  ],
+  "android.hardware.radio.config-V4-ndk": [
+    "64"
+  ],
+  "android.hardware.radio.data-V4-ndk": [
+    "64"
+  ],
+  "android.hardware.radio.ims-V3-ndk": [
+    "64"
+  ],
+  "android.hardware.radio.messaging-V4-ndk": [
+    "64"
+  ],
+  "android.hardware.radio.modem-V4-ndk": [
+    "64"
+  ],
+  "android.hardware.radio.network-V4-ndk": [
+    "64"
+  ],
+  "android.hardware.radio.sap-V1-ndk": [
+    "64"
+  ],
+  "android.hardware.radio.sim-V4-ndk": [
+    "64"
+  ],
+  "android.hardware.radio.voice-V4-ndk": [
+    "64"
+  ],
+  "android.hardware.secure_element-V1-ndk": [
+    "64"
+  ],
+  "android.hardware.security.keymint-V1-ndk": [
+    "64"
+  ],
+  "android.hardware.security.keymint-V3-ndk": [
+    "64"
+  ],
+  "android.hardware.security.keymint-V4-ndk": [
+    "64"
+  ],
+  "android.hardware.security.rkp-V3-ndk": [
+    "64"
+  ],
+  "android.hardware.security.secureclock-V1-ndk": [
+    "64"
+  ],
+  "android.hardware.security.sharedsecret-V1-ndk": [
+    "64"
+  ],
+  "android.hardware.sensors-V2-ndk": [
+    "32",
+    "64"
+  ],
+  "android.hardware.sensors-V3-ndk": [
+    "32"
+  ],
+  "android.hardware.sensors@1.0": [
+    "32"
+  ],
+  "android.hardware.sensors@2.0": [
+    "32"
+  ],
+  "android.hardware.sensors@2.0-ScopedWakelock": [
+    "32"
+  ],
+  "android.hardware.sensors@2.1": [
+    "32"
+  ],
+  "android.hardware.soundtrigger3-V3-ndk": [
+    "32",
+    "64"
+  ],
+  "android.hardware.tetheroffload-V1-ndk": [
+    "64"
+  ],
+  "android.hardware.usb-V3-ndk": [
+    "64"
+  ],
+  "android.hardware.usb.gadget-V1-ndk": [
+    "64"
+  ],
+  "android.hardware.vibrator-V1-ndk": [
+    "64"
+  ],
+  "android.hardware.wifi.common-V2-ndk": [
+    "64"
+  ],
+  "android.hardware.wifi.hostapd-V3-ndk": [
+    "64"
+  ],
+  "android.hardware.wifi.supplicant-V4-ndk": [
+    "64"
+  ],
+  "android.hidl.allocator@1.0": [
+    "32",
+    "64"
+  ],
+  "android.hidl.memory.token@1.0": [
+    "64"
+  ],
+  "android.hidl.safe_union@1.0": [
+    "32",
+    "64"
+  ],
+  "android.hidl.token@1.0": [
+    "64"
+  ],
+  "android.hidl.token@1.0-utils": [
+    "64"
+  ],
+  "android.media.audio.common.types-V3-ndk": [
+    "32",
+    "64"
+  ],
+  "android.media.audio.common.types-V4-ndk": [
+    "32",
+    "64"
+  ],
+  "android.media.audio.eraser.types-V1-ndk": [
+    "32",
+    "64"
+  ],
+  "android.media.soundtrigger.types-V3-ndk": [
+    "32",
+    "64"
+  ],
+  "android.system.keystore2-V1-ndk": [
+    "64"
+  ],
+  "android.system.wifi.keystore@1.0": [
+    "32",
+    "64"
+  ],
+  "lib_android_keymaster_keymint_utils": [
+    "64"
+  ],
+  "libalsautils": [
+    "32",
+    "64"
+  ],
+  "libalsautilsv2": [
+    "32",
+    "64"
+  ],
+  "libaudio_aidl_conversion_common_ndk": [
+    "32",
+    "64"
+  ],
+  "libaudioaidlcommon": [
+    "32",
+    "64"
+  ],
+  "libavservices_minijail": [
+    "64"
+  ],
+  "libcap": [
+    "64"
+  ],
+  "libclang_rt.ubsan_standalone": [
+    "32",
+    "64"
+  ],
+  "libcodec2": [
+    "32",
+    "64"
+  ],
+  "libcodec2_aidl": [
+    "32",
+    "64"
+  ],
+  "libcodec2_hal_common": [
+    "32",
+    "64"
+  ],
+  "libcodec2_hidl@1.0": [
+    "64"
+  ],
+  "libcodec2_hidl@1.1": [
+    "64"
+  ],
+  "libcodec2_hidl@1.2": [
+    "64"
+  ],
+  "libcodec2_hidl_plugin": [
+    "32",
+    "64"
+  ],
+  "libcodec2_soft_common": [
+    "32",
+    "64"
+  ],
+  "libcodec2_vndk": [
+    "32",
+    "64"
+  ],
+  "libcppbor": [
+    "64"
+  ],
+  "libcppbor_external": [
+    "64"
+  ],
+  "libcppcose_rkp": [
+    "64"
+  ],
+  "libcurl": [
+    "32",
+    "64"
+  ],
+  "libdmabufheap": [
+    "32",
+    "64"
+  ],
+  "libdrm": [
+    "32",
+    "64"
+  ],
+  "libdumpstateutil": [
+    "64"
+  ],
+  "libexif": [
+    "64"
+  ],
+  "libexpat": [
+    "64"
+  ],
+  "libflatbuffers-cpp": [
+    "32",
+    "64"
+  ],
+  "libfmq": [
+    "32"
+  ],
+  "libgatekeeper": [
+    "64"
+  ],
+  "libgralloctypes": [
+    "64"
+  ],
+  "libgrallocusage": [
+    "64"
+  ],
+  "libhardware": [
+    "32"
+  ],
+  "libhidlmemory": [
+    "64"
+  ],
+  "libhidltransport": [
+    "32",
+    "64"
+  ],
+  "libhwbinder": [
+    "32",
+    "64"
+  ],
+  "libimage_io": [
+    "64"
+  ],
+  "libion": [
+    "32",
+    "64"
+  ],
+  "libjpeg": [
+    "64"
+  ],
+  "libjsoncpp": [
+    "32",
+    "64"
+  ],
+  "libkeymaster4support": [
+    "64"
+  ],
+  "libkeymaster_messages": [
+    "64"
+  ],
+  "libkeymaster_portable": [
+    "64"
+  ],
+  "libkeymint": [
+    "64"
+  ],
+  "libkeymint_remote_prov_support": [
+    "64"
+  ],
+  "libkeymint_support": [
+    "64"
+  ],
+  "libkeystore-engine-wifi-hidl": [
+    "64"
+  ],
+  "libkeystore-wifi-hidl": [
+    "32",
+    "64"
+  ],
+  "liblzma": [
+    "32",
+    "64"
+  ],
+  "libmediautils_vendor": [
+    "32",
+    "64"
+  ],
+  "libmemunreachable": [
+    "32"
+  ],
+  "libminijail": [
+    "64"
+  ],
+  "libnbaio_mono": [
+    "32",
+    "64"
+  ],
+  "libnetutils": [
+    "32",
+    "64"
+  ],
+  "libnl": [
+    "64"
+  ],
+  "libpcap": [
+    "32",
+    "64"
+  ],
+  "libpng": [
+    "32"
+  ],
+  "libpower": [
+    "32"
+  ],
+  "libprocessgroup": [
+    "32",
+    "64"
+  ],
+  "libpuresoftkeymasterdevice": [
+    "64"
+  ],
+  "libsensorndkbridge": [
+    "32",
+    "64"
+  ],
+  "libsfplugin_ccodec_utils": [
+    "32",
+    "64"
+  ],
+  "libsoft_attestation_cert": [
+    "64"
+  ],
+  "libsqlite": [
+    "32",
+    "64"
+  ],
+  "libssl": [
+    "32",
+    "64"
+  ],
+  "libstagefright_aidl_bufferpool2": [
+    "32",
+    "64"
+  ],
+  "libstagefright_bufferpool@2.0.1": [
+    "32",
+    "64"
+  ],
+  "libstagefright_bufferqueue_helper": [
+    "64"
+  ],
+  "libsysutils": [
+    "32",
+    "64"
+  ],
+  "libtinyalsa": [
+    "32",
+    "64"
+  ],
+  "libtinyalsav2": [
+    "32",
+    "64"
+  ],
+  "libtinycompress": [
+    "32",
+    "64"
+  ],
+  "libtrusty": [
+    "64"
+  ],
+  "libui": [
+    "64"
+  ],
+  "libunwindstack": [
+    "32",
+    "64"
+  ],
+  "libutilscallstack": [
+    "32",
+    "64"
+  ],
+  "libxml2": [
+    "32",
+    "64"
+  ],
+  "vendor.mediatek.hardware.audio-V1-ndk": [
+    "32",
+    "64"
+  ],
+  "vendor.mediatek.hardware.bluetooth.audio-V1-ndk": [
+    "32",
+    "64"
+  ],
+  "vendor.mediatek.hardware.bluetooth.audio@2.1": [
+    "32",
+    "64"
+  ],
+  "vendor.mediatek.hardware.bluetooth.audio@2.2": [
+    "32",
+    "64"
+  ],
+  "vendor.mediatek.hardware.lbs@1.0": [
+    "64"
+  ],
+  "vendor.mediatek.hardware.mtkpower-V1-ndk": [
+    "64"
+  ],
+  "vendor.mediatek.hardware.mtkpower-V2-ndk": [
+    "32",
+    "64"
+  ],
+  "vendor.mediatek.hardware.mtkpower@1.0": [
+    "32",
+    "64"
+  ],
+  "vendor.mediatek.hardware.mtkpower@1.1": [
+    "32",
+    "64"
+  ],
+  "vendor.mediatek.hardware.mtkpower@1.2": [
+    "32",
+    "64"
+  ],
+  "vendor.mediatek.hardware.netdagent@1.0": [
+    "32",
+    "64"
+  ]
+}
