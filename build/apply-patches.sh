@@ -29,9 +29,10 @@ done
 # so Soong resolves its package path as //vendor/xiaomi/emerald-platform-deps for visibility.
 deps_src="$android_root/device/xiaomi/emerald/vendor-platform-deps"
 deps_dst="$android_root/vendor/xiaomi/emerald-platform-deps"
-if [ -L "$deps_dst" ] || [ ! -f "$deps_dst/packages.mk" ]; then
+if [ -L "$deps_dst" ]; then
     rm -rf "$deps_dst"
-    mkdir -p "$deps_dst"
-    cp "$deps_src/Android.bp" "$deps_src/packages.mk" "$deps_src/anchor.c" "$deps_dst/"
-    echo "Synced vendor/xiaomi/emerald-platform-deps directory"
 fi
+mkdir -p "$deps_dst"
+cp "$deps_src/Android.bp.in" "$deps_dst/Android.bp"
+cp "$deps_src/packages.mk" "$deps_src/anchor.c" "$deps_dst/"
+echo "Synced vendor/xiaomi/emerald-platform-deps directory"
