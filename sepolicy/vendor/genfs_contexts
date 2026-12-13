@@ -85,3 +85,5 @@ genfscon sysfs /devices/platform/soc/11017000.i2c/i2c-5/5-0062/wakeup           
 # размечен целиком, вместе с wakeup24. Правило system_suspend на sysfs_wakeup платформенное
 # (dir/file/lnk_file чтение) — добавлена только метка, allow не нужен.
 genfscon sysfs /devices/platform/soc/soc:hq_chg_manager/wakeup                  u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/soc/11013000.spi3/spi_master/spi3/spi3.0/wakeup u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/soc/11017000.i2c/i2c-5/5-0030/wakeup           u:object_r:sysfs_wakeup:s0
