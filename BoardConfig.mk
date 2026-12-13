@@ -221,7 +221,10 @@ BOARD_VENDOR_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/vendor
 # Compat map of the system_ext public types for the stock vendor's 202504 policy (see the file)
 SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/private
 
-# Security patch level (stock vendor)
+# HyperOS 3 OS3.0.308.0.WNFMIXM donor SPL, verified in vendor/build.prop
+# and AVB properties com.android.build.{boot,vendor}.security_patch. The kernel
+# is prebuilt from this donor; Android/platform SPL remains owned by EvoX.
+BOOT_SECURITY_PATCH := 2026-09-05
 VENDOR_SECURITY_PATCH := 2026-09-05
 
 # Verified Boot (as LineageOS daylight/jagar; verification off, the bootloader is unlocked)
