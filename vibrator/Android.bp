@@ -1,0 +1,19 @@
+//
+// Copyright (C) 2026 The LineageOS Project
+//
+// SPDX-License-Identifier: Apache-2.0
+//
+
+cc_binary {
+    name: "android.hardware.vibrator-service.emerald",
+    relative_install_path: "hw",
+    init_rc: ["android.hardware.vibrator-service.emerald.rc"],
+    vintf_fragments: ["android.hardware.vibrator-service.emerald.xml"],
+    vendor: true,
+    srcs: ["main.cpp"],
+    shared_libs: [
+        "libbinder_ndk",
+        "liblog",
+        "android.hardware.vibrator-V1-ndk",
+    ],
+}
