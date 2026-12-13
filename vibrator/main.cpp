@@ -60,13 +60,13 @@ int openAwinicInputDevice() {
 float strengthToAmplitude(EffectStrength strength) {
     switch (strength) {
         case EffectStrength::LIGHT:
-            return 0.45f;
+            return 0.35f;
         case EffectStrength::MEDIUM:
-            return 0.75f;
+            return 0.65f;
         case EffectStrength::STRONG:
             return 1.0f;
         default:
-            return 0.75f;
+            return 0.65f;
     }
 }
 
@@ -427,6 +427,7 @@ class EmeraldVibrator : public BnVibrator {
         stopLocked();
         setGainLocked(amplitude);
 
+        float clamped = std::clamp(amplitude, 0.05f, 1.0f);
         int16_t data[6] = {hwEffectId, 0, 0, 0, 0, 0};
         struct ff_effect effect {};
         effect.type = FF_PERIODIC;
@@ -434,7 +435,7 @@ class EmeraldVibrator : public BnVibrator {
         effect.replay.length = 0;
         effect.replay.delay = 0;
         effect.u.periodic.waveform = FF_CUSTOM;
-        effect.u.periodic.magnitude = 0x7FFF;
+        effect.u.periodic.magnitude = static_cast<int16_t>(clamped * 0x7FFF);
         effect.u.periodic.custom_len = 6;
         effect.u.periodic.custom_data = data;
 
@@ -444,6 +445,7 @@ class EmeraldVibrator : public BnVibrator {
             *outMs = fallbackMs;
             return playConstantLocked(fallbackMs, amplitude);
         }
+        setGainLocked(clamped);
         mEffectId = effect.id;
         *outMs = (data[1] > 0) ? data[1] : fallbackMs;
 
