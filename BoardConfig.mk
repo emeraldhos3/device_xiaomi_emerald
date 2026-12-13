@@ -150,11 +150,11 @@ BOARD_MAIN_PARTITION_LIST := \
 BOARD_PRODUCTIMAGE_FILE_SYSTEM_TYPE := erofs
 BOARD_SYSTEMIMAGE_FILE_SYSTEM_TYPE := erofs
 BOARD_SYSTEM_EXTIMAGE_FILE_SYSTEM_TYPE := erofs
-# Uncompressed (the default is lz4hc): reading them costs no decompression on this CPU. The
-# images in super grow from ~4.2 to ~5.0 GB; the main dynamic partition group has 7.5 GB.
-BOARD_PRODUCTIMAGE_EROFS_COMPRESSOR := none
-BOARD_SYSTEMIMAGE_EROFS_COMPRESSOR := none
-BOARD_SYSTEM_EXTIMAGE_EROFS_COMPRESSOR := none
+# Use ordinary LZ4 for all source-built EROFS partitions. The shipped GKI
+# supports EROFS LZ4, but CONFIG_EROFS_FS_ZIP_ZSTD is disabled.
+BOARD_PRODUCTIMAGE_EROFS_COMPRESSOR := lz4
+BOARD_SYSTEMIMAGE_EROFS_COMPRESSOR := lz4
+BOARD_SYSTEM_EXTIMAGE_EROFS_COMPRESSOR := lz4
 
 TARGET_COPY_OUT_ODM_DLKM := odm_dlkm
 TARGET_COPY_OUT_PRODUCT := product
@@ -179,6 +179,7 @@ BOARD_PREBUILT_SYSTEM_DLKMIMAGE := $(IMAGES_PATH)/system_dlkm.img
 # Vendor image: built from the blobs (vendor/xiaomi/emerald) as erofs, the same size and format as the
 # stock 308 one (774062080 bytes, EROFS+LZ4).
 BOARD_VENDORIMAGE_FILE_SYSTEM_TYPE := erofs
+BOARD_VENDORIMAGE_EROFS_COMPRESSOR := lz4
 BOARD_VENDORIMAGE_PARTITION_SIZE := 774062080
 
 # Vendor image in target-files: the standard build switch (build/make/core/Makefile, copy-image-and-
