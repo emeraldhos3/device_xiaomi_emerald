@@ -1,0 +1,9 @@
+// SPDX-License-Identifier: Apache-2.0
+// Temporary bring-up logging. su exists only in userdebug/eng policy.
+sh_binary {
+    name: "emerald_bootlog",
+    filename: "bootlog.sh",
+    src: "bootlog.sh",
+    init_rc: ["bootlog.rc"],
+    vendor: true,
+}

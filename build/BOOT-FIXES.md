@@ -121,6 +121,27 @@ private keys on speculation. No signing configuration was changed in this follow
 
 ### Temporary logger
 
-Point 10 remains in place on the device/patched diagnostic image, as requested.
-This follow-up does not remove it or flash anything. The source vendor snapshot
-never contained bootlog.sh/bootlog.rc, so it is not silently added to future images.
+Point 10 is now also a device source module, `emerald_bootlog`, selected only by
+PRODUCT_PACKAGES_DEBUG (userdebug/eng). Its script and rc match the diagnostic
+phone image, including the temporary su domain. It records dmesg/logcat/properties
+under /metadata for 90 two-second iterations. It is not selected in user builds.
+
+## Compatible ACK update (13 December)
+
+The selected certified update is 6.12.38-android16-5, release
+android16-6.12-2025-09_r40, published 20 November 2026, CI build 16966449, 4K pages.
+All 203 vendor-ramdisk modules passed 8571 comparisons of imported kernel symbol
+CRCs. Stock vendor/ODM DLKM showed no mismatching kernel CRCs. Stock system_dlkm's
+rust_binder did mismatch, so the build now generates system_dlkm as EROFS/LZ4 from
+82 signed modules from the same GKI release, with its own modules.load.
+Image.lz4 and UAPI headers are pinned in the kernel repo alongside provenance,
+checksums and gki.config. The platform build never downloads them or patches images.
+
+The newest release 6.12.97 is android16-7, and all 203 ramdisk modules have kernel
+CRC mismatches against it. It is not selected. A branch label alone therefore
+does not establish compatibility across these released KMI generations.
+
+No new image has been flashed or boot-tested. CRC matching does not replace
+runtime checks of module signing/loading, recovery, storage, display, suspend and
+hardware. Declared boot SPL remains the conservative donor value 2026-09-05;
+a release timestamp alone is not evidence for a newer declared SPL.

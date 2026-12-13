@@ -578,3 +578,8 @@ PRODUCT_PACKAGES += \
 # Device-owned Android 17 service credentials/capabilities (no stock rc duplicate).
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/rootdir/etc/init/android.hardware.wifi.supplicant-service.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/android.hardware.wifi.supplicant-service.rc
+
+# Keep the temporary early-boot logger across source builds while bring-up is
+# active. Its explicit su domain is available only in userdebug/eng builds.
+PRODUCT_PACKAGES_DEBUG += \
+    emerald_bootlog

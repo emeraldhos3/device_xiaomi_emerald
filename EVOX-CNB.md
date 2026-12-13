@@ -64,7 +64,7 @@ another project onto one of these paths. The combined manifest already supplies:
 | Checkout path | Source |
 |---|---|
 | device/xiaomi/emerald | emeraldhos3/device_xiaomi_emerald, evox-cnb |
-| device/xiaomi/emerald-kernel | emeraldhos3/kernel_xiaomi_emerald, pinned b1b898a |
+| device/xiaomi/emerald-kernel | emeraldhos3/kernel_xiaomi_emerald, pinned 84b9d37 (GKI 6.12.38 / KMI 5) |
 | vendor/xiaomi/emerald | private emeraldhos3/vendor_xiaomi_emerald, pinned cea6a3a |
 | hardware/mediatek | official LineageOS/android_hardware_mediatek, lineage-24.0 |
 | device/mediatek/sepolicy_vndr | official LineageOS/android_device_mediatek_sepolicy_vndr, lineage-24.0 |
@@ -140,3 +140,18 @@ LineageOS 24 / Android 17, not the new EvoX/308 combination. Its runtime confirm
 several hardware contracts that the base EvoX integration must still satisfy.
 The report distinguishes verified layout matches, confirmed compatibility gaps
 and checks blocked by the non-root ADB shell.
+
+## GKI update and retained bring-up logger
+
+The pinned kernel now uses certified Google GKI 6.12.38-android16-5 and its signed
+system_dlkm module set (build 16966449). The build generates system_dlkm as EROFS
+with LZ4; vendor/ODM DLKM and vendor ramdisk modules stay donor inputs. Run
+`python3 device/xiaomi/emerald-kernel/verify-gki.py` to verify the pinned files.
+The newer 6.12.97/android16-7 release fails our vendor module CRC comparison and
+is not selected. Detailed provenance is in the kernel repo's gki-release.json.
+
+The temporary bootlog service/script is selected in userdebug/eng via
+PRODUCT_PACKAGES_DEBUG. It survives rebuilding the images from source; no OTA
+patching step is required. Remove it once bring-up diagnostics are no longer
+needed. A new ROM build and actual device boot/module/hardware validation remain
+required before claiming the kernel update works on emerald.

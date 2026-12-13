@@ -110,7 +110,7 @@ $(call soong_config_set,libinit,vendor_init_lib,//$(DEVICE_PATH):init_emerald)
 # shared by libdmabufheap, so both switch together; the device tree must not ship a stock libion.
 $(call soong_config_set_bool,libion,legacy_impl,true)
 
-# Kernel: stock GKI, see device/xiaomi/emerald-kernel/README.md
+# Kernel: certified GKI android16-6.12, KMI generation 5; see kernel README.
 BOARD_USES_GENERIC_KERNEL_IMAGE := true
 BOARD_KERNEL_IMAGE_NAME := Image.lz4
 TARGET_PREBUILT_KERNEL := $(KERNEL_PATH)/Image.lz4
@@ -121,8 +121,8 @@ BOARD_PREBUILT_DTBIMAGE_DIR := $(KERNEL_PATH)/dtb
 BOARD_KERNEL_SEPARATED_DTBO := true
 BOARD_PREBUILT_DTBOIMAGE := $(IMAGES_PATH)/dtbo.img
 
-# Kernel modules: only the vendor ramdisk set is packed by the build; vendor_dlkm and
-# system_dlkm ship as stock images (below).
+# Kernel modules: vendor ramdisk remains stock; system_dlkm is rebuilt from
+# the modules signed for our exact GKI release. Vendor/ODM DLKM remain stock.
 EMERALD_RAMDISK_MODULES_DIR := $(KERNEL_PATH)/vendor_ramdisk
 BOARD_VENDOR_RAMDISK_KERNEL_MODULES_LOAD := $(strip $(shell cat $(EMERALD_RAMDISK_MODULES_DIR)/modules.load))
 BOARD_VENDOR_RAMDISK_RECOVERY_KERNEL_MODULES_LOAD := $(strip $(shell cat $(EMERALD_RAMDISK_MODULES_DIR)/modules.load.recovery))
@@ -170,11 +170,16 @@ BOARD_USES_METADATA_PARTITION := true
 # Stock 308 DLKM images are included in the private vendor snapshot, so the build
 # server needs no stock download or image patching step. The vendor partition
 # itself is built from the extracted files, see "vendor image" below.
-# The 308 snapshot supplies the unmodified stock DLKM set. The 305-specific
+# Vendor/ODM use the unmodified 308 DLKM images; system_dlkm uses ACK below.
+# The 305-specific
 # LVTS replacement is not applied implicitly; revalidate it before enabling it.
 BOARD_PREBUILT_VENDOR_DLKMIMAGE := $(IMAGES_PATH)/vendor_dlkm.img
 BOARD_PREBUILT_ODM_DLKMIMAGE := $(IMAGES_PATH)/odm_dlkm.img
-BOARD_PREBUILT_SYSTEM_DLKMIMAGE := $(IMAGES_PATH)/system_dlkm.img
+# Signed GKI modules must travel with the kernel (Rust ABI and signing keys).
+BOARD_SYSTEM_DLKMIMAGE_FILE_SYSTEM_TYPE := erofs
+BOARD_SYSTEM_DLKMIMAGE_EROFS_COMPRESSOR := lz4
+BOARD_SYSTEM_KERNEL_MODULES := $(wildcard $(KERNEL_PATH)/system_dlkm/*.ko)
+BOARD_SYSTEM_KERNEL_MODULES_LOAD := $(strip $(shell cat $(KERNEL_PATH)/system_dlkm/modules.load))
 
 # Vendor image: built from the blobs (vendor/xiaomi/emerald) as erofs, the same size and format as the
 # stock 308 one (774062080 bytes, EROFS+LZ4).
@@ -223,7 +228,9 @@ SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/private
 
 # HyperOS 3 OS3.0.308.0.WNFMIXM donor SPL, verified in vendor/build.prop
 # and AVB properties com.android.build.{boot,vendor}.security_patch. The kernel
-# is prebuilt from this donor; Android/platform SPL remains owned by EvoX.
+# originally came from this donor. Keep this conservative declared SPL for the
+# compatible ACK update; its release date alone does not establish a newer SPL.
+# Android/platform SPL remains owned by EvoX.
 BOOT_SECURITY_PATCH := 2026-09-05
 VENDOR_SECURITY_PATCH := 2026-09-05
 
