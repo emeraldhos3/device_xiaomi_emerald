@@ -65,7 +65,7 @@ another project onto one of these paths. The combined manifest already supplies:
 |---|---|
 | device/xiaomi/emerald | emeraldhos3/device_xiaomi_emerald, evox-cnb |
 | device/xiaomi/emerald-kernel | emeraldhos3/kernel_xiaomi_emerald, pinned 84b9d37 (GKI 6.12.38 / KMI 5) |
-| vendor/xiaomi/emerald | private emeraldhos3/vendor_xiaomi_emerald, pinned cea6a3a |
+| vendor/xiaomi/emerald | private emeraldhos3/vendor_xiaomi_emerald, pinned 5303076 (Fenrir LK) |
 | hardware/mediatek | official LineageOS/android_hardware_mediatek, lineage-24.0 |
 | device/mediatek/sepolicy_vndr | official LineageOS/android_device_mediatek_sepolicy_vndr, lineage-24.0 |
 
@@ -75,6 +75,9 @@ Lineage compatibility/interfaces, SDK and extract-utils projects are not duplica
 A complete source snapshot should ultimately pin all moving platform revisions.
 
 ## First server build
+
+The vendor snapshot includes Fenrir as `radio/lk.img`; the existing radio rule
+packages it in every complete A/B OTA. See [AVB and Fenrir packaging](build/AVB-FENRIR.md).
 
 Only after source synchronization, and **only on the build server**:
 

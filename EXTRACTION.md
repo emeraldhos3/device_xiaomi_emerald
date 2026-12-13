@@ -74,6 +74,9 @@ it does not fetch or extract missing blobs.
 ## Donor status and image handling
 
 The file inventory and firmware inputs now select **OS3.0.308.0.WNFMIXM**.
+LK is an explicit exception in the final build snapshot: install the pinned
+Fenrir prebuilt in `vendor/xiaomi/emerald/radio/lk.img` and refresh its checksums
+after stock extraction, as described in [AVB-FENRIR.md](build/AVB-FENRIR.md).
 The legacy image-patching checksums still describe **OS3.0.305.0.WNFMIXM**.
 Inventory/extraction checks do not establish ABI compatibility or a verified ROM.
 
