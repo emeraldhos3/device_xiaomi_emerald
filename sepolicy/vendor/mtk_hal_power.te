@@ -1,4 +1,4 @@
 # SPDX-License-Identifier: Apache-2.0
 # Upstream already permits the HIDL netdagent lookup and binder call. Stock 308
 # additionally looks up the AIDL instance, labelled mtk_hal_netdagent_service.
-allow mtk_hal_power mtk_hal_netdagent_service:service_manager find;
+hal_client_domain(mtk_hal_power, mtk_hal_netdagent)

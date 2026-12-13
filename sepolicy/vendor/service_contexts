@@ -48,3 +48,4 @@ android.hardware.media.c2.IComponentStore/default9                 u:object_r:ha
 
 # B65: fastswitch AIDL (сток 305 vendor_service_contexts:14)
 vendor.mediatek.hardware.nps.nos.fastswitch.INativeFastSwitch/default  u:object_r:mtk_hal_jxnosfastswitch_service:s0
+vendor.mediatek.hardware.nwk_opt_new.INwkOptNew/default                 u:object_r:mtk_hal_nwk_opt_service:s0

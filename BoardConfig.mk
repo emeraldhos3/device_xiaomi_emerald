@@ -185,7 +185,7 @@ BOARD_SYSTEM_KERNEL_MODULES_LOAD := $(strip $(shell cat $(KERNEL_PATH)/system_dl
 # stock 308 one (774062080 bytes, EROFS+LZ4).
 BOARD_VENDORIMAGE_FILE_SYSTEM_TYPE := erofs
 BOARD_VENDORIMAGE_EROFS_COMPRESSOR := lz4
-BOARD_VENDORIMAGE_PARTITION_SIZE := 774062080
+BOARD_VENDORIMAGE_PARTITION_SIZE := 943718400
 
 # Vendor image in target-files: the standard build switch (build/make/core/Makefile, copy-image-and-
 # generate-map) that makes the packaging *depend* on the image this build produced and copy it into

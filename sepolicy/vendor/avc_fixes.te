@@ -109,6 +109,8 @@ allow hal_aidl_dms_default servicemanager:binder { call transfer };
 # 2) Network optimization HAL: тот же отказ (AVC B72 — 12× mtk_hal_nwk_opt servicemanager:binder call;
 #    процесс выходил с status=1, init сдался после 4 попыток). Сток 305 CIL: ровно это правило.
 allow mtk_hal_nwk_opt servicemanager:binder { call transfer };
+allow servicemanager mtk_hal_nwk_opt:binder { call transfer };
+add_service(mtk_hal_nwk_opt, mtk_hal_nwk_opt_service)
 
 # 3) vendor_init выставляет FOD-свойства (AVC B72 — 6× set): persist.vendor.sys.fp.fod.location.X_Y,
 #    …fod.size.width_height, ro.hardware.fp.fod, ro.hardware.fp.fod.location,

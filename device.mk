@@ -556,7 +556,8 @@ PRODUCT_PACKAGES += \
 # нет per-version «enabled: false», а /vendor/lib64/hw — тоже search path vendor-неймспейса и правил
 # платформы на него нет. Сам файл лежит в блоб-репозитории (list.py: V3-ndk в FROM_SOURCE).
 PRODUCT_COPY_FILES += \
-    vendor/xiaomi/emerald/proprietary/vendor/lib64/android.hardware.wifi-V3-ndk.so:$(TARGET_COPY_OUT_VENDOR)/lib64/hw/android.hardware.wifi-V3-ndk.so
+    vendor/xiaomi/emerald/proprietary/vendor/lib64/android.hardware.wifi-V3-ndk.so:$(TARGET_COPY_OUT_VENDOR)/lib64/hw/android.hardware.wifi-V3-ndk.so \
+    vendor/xiaomi/emerald/proprietary/vendor/lib64/android.hardware.camera.common-V2-ndk.so:$(TARGET_COPY_OUT_VENDOR)/lib64/hw/android.hardware.camera.common-V2-ndk.so
 
 # No generic ramdisk is passed from boot by this bootloader. The vendor debug
 # image follows vendor_boot; a boot-debug image would reintroduce a boot ramdisk.
