@@ -563,6 +563,10 @@ PRODUCT_COPY_FILES += \
 # image follows vendor_boot; a boot-debug image would reintroduce a boot ramdisk.
 PRODUCT_BUILD_DEBUG_BOOT_IMAGE := false
 
+# Stub out Xiaomi Play Auto Installs (android.autoinstalls.config.Xiaomi.model)
+PRODUCT_PACKAGES += \
+    XiaomiPaiStubEmerald
+
 # first-stage init tolerates an unformatted, formattable /metadata. The fs action
 # in stock init.mt6789.rc runs mount_all --early; fs_mgr formats it in SECOND stage
 # before late-fs/vold. Do not format metadata unconditionally in an init script.

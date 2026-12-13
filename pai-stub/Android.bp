@@ -1,0 +1,12 @@
+//
+// SPDX-License-Identifier: Apache-2.0
+//
+
+android_app {
+    name: "XiaomiPaiStubEmerald",
+    package_name: "android.autoinstalls.config.Xiaomi.model",
+    manifest: "AndroidManifest.xml",
+    product_specific: true,
+    certificate: "platform",
+    sdk_version: "current",
+}
