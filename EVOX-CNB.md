@@ -23,10 +23,11 @@ APK is installed. On the first server build, verify that installed-files and
 target-files contain neither PartnerSetup APK nor its odex/vdex artifacts;
 this exclusion has only been checked statically in the local partial checkout.
 
-Aperture and its device overlay are not selected. EvoX's PRODUCT_NO_CAMERA switch
-suppresses its common_mobile_full.mk default Aperture app; the existing camera HAL,
-VINTF and device feature declarations are retained. No replacement camera app is
-chosen in this change. The custom XiaomiDolby app, Launcher overlay, inherited
+Aperture is selected by EvoX's common_mobile_full.mk and uses the upstream source
+from the manifest, without the old emerald Aperture patches. The inherited device
+overlay remains unselected because its 60 fps configuration relies on the old
+MediaTek HFPS patches. The existing camera HAL, VINTF and device feature
+declarations are retained. The custom XiaomiDolby app, Launcher overlay, inherited
 Updater overlay and the old RamDll OTA endpoint are also not selected.
 
 The original directories remain in the fork history/source for reference. Their

@@ -8,7 +8,7 @@ standard shared LOS MTK projects. No local ROM build is authorized.
 - [x] Confirm cnb Android 17 and official platform/product conventions.
 - [x] Keep lineage_emerald product name and vendor/lineage path as required by EvoX.
 - [x] Use EvoX GMS integration once; remove direct MindTheGapps inheritance.
-- [x] Stop selecting Aperture, its overlay, custom Dolby app and launcher/OTA customization.
+- [x] Keep upstream Aperture; omit its old device patches/overlay, custom Dolby app and launcher/OTA customization.
 - [x] Add source manifest with private 308 vendor, kernel and official shared MTK projects.
 - [x] Keep base Soong/hardware interface projects; do not import the old emerald forks.
 - [x] Remove two checked overlay resources missing from EvoX target configs.
@@ -37,8 +37,9 @@ standard shared LOS MTK projects. No local ROM build is authorized.
       sensors, charging and thermal. Compilation alone does not close these items.
 
 No new framework forks are planned. Use device configuration/compat modules where
-appropriate; justify any minimal platform patches with actual failures. Aperture
-and Lineage UI customization are not port goals. Choose a separate camera app later.
+appropriate; justify any minimal platform patches with actual failures. Custom
+Aperture patches and Lineage UI customization are not port goals. Keep the
+standard Aperture app selected by EvoX.
 
 ## Confirmed by the 12 December ADB/source audit
 
