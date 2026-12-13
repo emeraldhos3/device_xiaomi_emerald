@@ -795,6 +795,9 @@ persist.vendor.audio.auto.scenario?=true
 ro.audio.spatializer_enabled?=true
 persist.vendor.sensor.mischeck?=true
 persist.vendor.debug.collision.dfx?=true
+persist.log.tag.libsensor-frameBufferManager?=S
+persist.log.tag.libsensor-parseRGB?=S
+persist.log.tag.libsensor-ssccalapi?=S
 
 # Директивы стока (грузят build_<sku>.prop; post_process_props их не трогает)
 import /vendor/build_${ro.boot.product.hardware.sku}.prop
