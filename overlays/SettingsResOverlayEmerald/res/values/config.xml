@@ -14,4 +14,7 @@
          than the sensor; 90 as on the old rebuild-1 tree. Tested on clean-2.12 through a /data RRO
          (2026-10-28): the ring hugs the sensor icon. -->
     <integer name="config_udfpsEnrollProgressBar">90</integer>
+
+    <!-- Enable 3-level (Low/Medium/High) vibration intensity sliders instead of toggle-only switches -->
+    <integer name="config_vibration_supported_intensity_levels">3</integer>
 </resources>
