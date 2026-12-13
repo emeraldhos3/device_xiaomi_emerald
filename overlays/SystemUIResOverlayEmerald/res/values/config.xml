@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- Display supports DOZE and DOZE_SUSPEND power modes -->
+    <bool name="doze_display_state_supported">true</bool>
+    <bool name="doze_suspend_display_state_supported">true</bool>
+
+    <!-- Cap keyguard refresh rate to 60 Hz -->
+    <integer name="config_keyguardMaxRefreshRate">60</integer>
+
+    <!-- Xiaomi low-power AOD light sensor -->
+    <string name="doze_brightness_sensor_type" translatable="false">xiaomi.sensor.aod</string>
+    <integer-array name="config_doze_brightness_sensor_to_brightness">
+        <item>-1</item>
+        <item>-1</item>
+        <item>-1</item>
+        <item>-1</item>
+        <item>24</item>
+        <item>4</item>
+    </integer-array>
+</resources>
