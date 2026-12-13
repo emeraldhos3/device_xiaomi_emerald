@@ -19,6 +19,8 @@
          com.android.dreams.alwaysondisplay, a HyperOS app we don't ship: DreamValidator rejected it at every screen off,
          so there was no doze and no notification pulse (2026-10-18). -->
     <string translatable="false" name="config_dozeComponent">com.android.systemui/com.android.systemui.doze.DozeService</string>
+    <bool name="config_dozeAlwaysOnDisplayAvailable">true</bool>
+    <bool name="config_dozeAlwaysOnEnabled">false</bool>
     <!-- AOSP default 0.0 = backlight 1/4095, a black pulse; the stock displayconfig has no doze brightness either.
          SystemUI clamps it to the current user/auto brightness. Tested on 2.1 by bind mount: visible, not too dim.
          Since the 4095 lights scale (2.23) 0.06 = level 262, about 63 nits - twice the pulse of 2.22 (level 123,
