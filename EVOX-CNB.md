@@ -24,9 +24,9 @@ target-files contain neither PartnerSetup APK nor its odex/vdex artifacts;
 this exclusion has only been checked statically in the local partial checkout.
 
 Aperture is selected by EvoX's common_mobile_full.mk and uses the upstream source
-from the manifest, without the old emerald Aperture patches. The inherited device
-overlay remains unselected because its 60 fps configuration relies on the old
-MediaTek HFPS patches. The existing camera HAL, VINTF and device feature
+from the manifest, without the old emerald Aperture patches. ApertureOverlayEmerald
+enables auxiliary camera selection only; the old 60 fps configuration requiring
+MediaTek HFPS patches is omitted. The existing camera HAL, VINTF and device feature
 declarations are retained. The custom XiaomiDolby app, Launcher overlay, inherited
 Updater overlay and the old RamDll OTA endpoint are also not selected.
 

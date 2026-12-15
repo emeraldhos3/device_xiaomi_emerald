@@ -216,7 +216,8 @@ PRODUCT_SYSTEM_PROPERTIES += \
     ro.audio.simulate_device_connections=primary
 
 # Camera and optional audio UI are selected by the EvoX product configuration.
-# Do not install the inherited Aperture overlay or the custom XiaomiDolby app.
+PRODUCT_PACKAGES += \
+    ApertureOverlayEmerald
 
 # MTP: report the phone as a mobile handset (perceived device type 3); with the default 0 Windows
 # shows a generic media player icon. MtpDatabase reads it at the start of every MTP session.
