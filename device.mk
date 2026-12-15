@@ -215,9 +215,10 @@ PRODUCT_SYSTEM_PROPERTIES += \
 PRODUCT_SYSTEM_PROPERTIES += \
     ro.audio.simulate_device_connections=primary
 
-# Camera and optional audio UI are selected by the EvoX product configuration.
+# Enable auxiliary cameras and controls for the stock Dolby DAP effect.
 PRODUCT_PACKAGES += \
-    ApertureOverlayEmerald
+    ApertureOverlayEmerald \
+    XiaomiDolby
 
 # MTP: report the phone as a mobile handset (perceived device type 3); with the default 0 Windows
 # shows a generic media player icon. MtpDatabase reads it at the start of every MTP session.

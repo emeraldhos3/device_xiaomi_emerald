@@ -27,8 +27,12 @@ Aperture is selected by EvoX's common_mobile_full.mk and uses the upstream sourc
 from the manifest, without the old emerald Aperture patches. ApertureOverlayEmerald
 enables auxiliary camera selection only; the old 60 fps configuration requiring
 MediaTek HFPS patches is omitted. The existing camera HAL, VINTF and device feature
-declarations are retained. The custom XiaomiDolby app, Launcher overlay, inherited
-Updater overlay and the old RamDll OTA endpoint are also not selected.
+declarations are retained. XiaomiDolby is selected to control the stock vendor DAP
+effect; its module overrides AudioFX and MusicFX. The old AudioFlinger Dolby
+suspension workaround is not imported. App dependencies, effect activation and
+persistence during playback still need a full build and device validation.
+The Launcher overlay, inherited Updater overlay and the old RamDll OTA endpoint
+are not selected.
 
 The original directories remain in the fork history/source for reference. Their
 presence is not an instruction to install them or to replace EvoX applications.

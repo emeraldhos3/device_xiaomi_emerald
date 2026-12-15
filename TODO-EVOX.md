@@ -8,7 +8,9 @@ standard shared LOS MTK projects. No local ROM build is authorized.
 - [x] Confirm cnb Android 17 and official platform/product conventions.
 - [x] Keep lineage_emerald product name and vendor/lineage path as required by EvoX.
 - [x] Use EvoX GMS integration once; remove direct MindTheGapps inheritance.
-- [x] Keep upstream Aperture with an auxiliary-camera-only overlay; omit its old app patches, custom Dolby app and launcher/OTA customization.
+- [x] Keep upstream Aperture with an auxiliary-camera-only overlay; omit its old app patches and launcher/OTA customization.
+- [x] Select XiaomiDolby controls for the stock vendor DAP effect.
+- [ ] Build and validate XiaomiDolby controls and effect persistence during playback; assess whether the old AudioFlinger suspension workaround is needed.
 - [x] Add source manifest with private 308 vendor, kernel and official shared MTK projects.
 - [x] Keep base Soong/hardware interface projects; do not import the old emerald forks.
 - [x] Remove two checked overlay resources missing from EvoX target configs.
