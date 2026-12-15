@@ -8,5 +8,6 @@
         <permission name="android.permission.MANAGE_USERS" />
         <permission name="android.permission.MODIFY_AUDIO_ROUTING" />
         <permission name="android.permission.USE_BIOMETRIC_INTERNAL" />
+        <permission name="android.permission.WRITE_SECURE_SETTINGS" />
     </privapp-permissions>
 </permissions>

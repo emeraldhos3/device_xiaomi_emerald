@@ -82,6 +82,11 @@ public class UdfpsApp extends Application {
             } catch (RuntimeException e) {
                 Log.e(TAG, "screen-off pulse disabled", e);
             }
+            try {
+                new PocketAodGuard(this, mHandler).start();
+            } catch (RuntimeException e) {
+                Log.e(TAG, "pocket AOD guard disabled", e);
+            }
         });
     }
 
@@ -89,7 +94,7 @@ public class UdfpsApp extends Application {
         // Both HALs start before the framework; wait for them anyway, it costs nothing.
         ServiceManager.waitForService(TOUCH_SERVICE);
         ServiceManager.waitForService(FP_SERVICE);
-        setFodMode();
+        setFodMode(false);
 
         FingerprintManager fpm = getSystemService(FingerprintManager.class);
         if (fpm == null) {
@@ -123,13 +128,17 @@ public class UdfpsApp extends Application {
         Log.d(TAG, "framework state " + state + " -> HAL state " + fpState);
         if (fpState != FP_STATE_IDLE) {
             // Cheap and keeps working if the touch HAL restarted since boot.
-            setFodMode();
+            setFodMode(true);
+            transact(FP_SERVICE, FP_DESCRIPTOR, FP_EXT_CMD, CMD_FINGERPRINT_STATE, fpState);
+        } else {
+            transact(FP_SERVICE, FP_DESCRIPTOR, FP_EXT_CMD, CMD_FINGERPRINT_STATE, fpState);
+            setFodMode(false);
         }
-        transact(FP_SERVICE, FP_DESCRIPTOR, FP_EXT_CMD, CMD_FINGERPRINT_STATE, fpState);
     }
 
-    private void setFodMode() {
-        transact(TOUCH_SERVICE, TOUCH_DESCRIPTOR, TOUCH_SET_MODE_VALUE, TOUCH_ID, TOUCH_MODE_FOD, 1);
+    private void setFodMode(boolean enable) {
+        transact(TOUCH_SERVICE, TOUCH_DESCRIPTOR, TOUCH_SET_MODE_VALUE, TOUCH_ID, TOUCH_MODE_FOD,
+                enable ? 1 : 0);
     }
 
     private static void transact(String service, String descriptor, int code, int... args) {
