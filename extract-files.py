@@ -37,6 +37,8 @@ for filename, changes in json.loads(
         fixup.replace_needed(old, new)
     for needed in changes.get('add_needed', []):
         fixup.add_needed(needed)
+    for search, replace in changes.get('regex_replace', {}).items():
+        fixup.regex_replace(search, replace)
     if changes.get('fix_soname'):
         fixup.fix_soname()
     blob_fixups[filename] = fixup
