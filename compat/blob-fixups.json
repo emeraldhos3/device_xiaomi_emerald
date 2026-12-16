@@ -132,7 +132,7 @@
   },
   "vendor/etc/init/hw/init.mt6789.usb.rc": {
     "regex_replace": {
-      "strings/0x409/product \\$\\{ro\\.product\\.model\\}": "strings/0x409/product ${ro.product.marketname:-Redmi Note 13 Pro}"
+      "strings/0x409/product \\$\\{ro\\.product\\.model\\}": "strings/0x409/product \"${ro.product.marketname:-Redmi Note 13 Pro}\""
     }
   },
   "vendor/lib64/libtinyxml2_emerald.so": {
