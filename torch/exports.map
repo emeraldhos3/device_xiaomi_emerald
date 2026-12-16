@@ -1,0 +1,9 @@
+{
+    global:
+        _ZN4mcam4aidl16AidlCameraDevice12setTorchModeEb;
+        _ZN4mcam4aidl16AidlCameraDevice24getCameraCharacteristicsEPN4aidl7android8hardware6camera6device14CameraMetadataE;
+        _ZN4mcam4aidl16AidlCameraDevice21getTorchStrengthLevelEPi;
+        _ZN4mcam4aidl16AidlCameraDevice28turnOnTorchWithStrengthLevelEi;
+        _ZN4mcam4aidl26AidlCameraProviderCallback23onTorchModeStatusChangeEPKcj;
+    local: *;
+};

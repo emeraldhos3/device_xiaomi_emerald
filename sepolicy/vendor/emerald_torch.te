@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
+# Only the vendor camera provider may write this adapter's sysfs control.
+type sysfs_emerald_torch, fs_type, sysfs_type;
+allow mtk_hal_camera sysfs_emerald_torch:file rw_file_perms;

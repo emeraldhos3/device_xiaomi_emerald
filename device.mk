@@ -87,6 +87,14 @@ PRODUCT_PACKAGES += \
     vendor_camera_ccap_1_0_impl \
     vendor_camera_isphal_aidl_1_0_impl
 
+# Twelve NU6601 torch levels (50–275 mA) through the standard CameraManager API and QS dialog.
+PRODUCT_PACKAGES += \
+    libemerald_torch \
+    camerahalserver_emerald_init
+
+PRODUCT_COPY_FILES += \
+    device/xiaomi/emerald-kernel/modules/emerald_torch/emerald_torch.ko:$(TARGET_COPY_OUT_VENDOR)/lib/modules-extra/emerald_torch.ko
+
 # Files of the vendor partition that our tree provides instead of the stock blob (until 2.23 they were
 # written into the stock image by patch-images.py; the stock copies are excluded in proprietary-files.txt).
 PRODUCT_COPY_FILES += \
