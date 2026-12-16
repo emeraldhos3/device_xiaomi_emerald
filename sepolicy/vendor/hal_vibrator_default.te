@@ -1,0 +1,4 @@
+# Read the battery driver's cached voltage for 4.2V-reference compensation.
+# The haptic driver's ADC measurement stops playback and adds ~30ms per write.
+allow hal_vibrator_default sysfs_power_supply:dir search;
+allow hal_vibrator_default sysfs_power_supply:file r_file_perms;

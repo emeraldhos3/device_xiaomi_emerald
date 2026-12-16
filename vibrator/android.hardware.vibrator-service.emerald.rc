@@ -1,8 +1,16 @@
 on fs
-    chown system system /sys/bus/i2c/drivers/awinic_haptic/6-005a/custom_wave
-    chmod 0666 /sys/bus/i2c/drivers/awinic_haptic/6-005a/custom_wave
-    chown system system /sys/bus/i2c/drivers/awinic_haptic/6-005a/f0_save
-    chown system system /sys/bus/i2c/drivers/awinic_haptic/6-005a/osc_save
+    # The HAL compensates gain from cached battery voltage without the driver's
+    # slow ADC path. F0/OSC trims stay owned and restored by the driver.
+    chown system system /sys/bus/i2c/devices/6-005a/gain
+    chmod 0660 /sys/bus/i2c/devices/6-005a/gain
+    chown system system /sys/bus/i2c/devices/6-005a/ram_vbat_comp
+    chmod 0660 /sys/bus/i2c/devices/6-005a/ram_vbat_comp
+    chown system system /sys/bus/i2c/devices/6-005a/seq
+    chmod 0660 /sys/bus/i2c/devices/6-005a/seq
+    chown system system /sys/bus/i2c/devices/6-005a/loop
+    chmod 0660 /sys/bus/i2c/devices/6-005a/loop
+    chown system system /sys/bus/i2c/devices/6-005a/leds/awinic_vibrator/brightness
+    chmod 0660 /sys/bus/i2c/devices/6-005a/leds/awinic_vibrator/brightness
 
 service vendor.vibrator-emerald /vendor/bin/hw/android.hardware.vibrator-service.emerald
     class hal

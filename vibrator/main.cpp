@@ -9,19 +9,23 @@
 #include <android/binder_process.h>
 #include <android/log.h>
 #include <fcntl.h>
-#include <linux/input.h>
-#include <sys/ioctl.h>
 #include <unistd.h>
 
 #include <algorithm>
 #include <atomic>
+#include <condition_variable>
+#include <cmath>
+#include <optional>
 #include <chrono>
 #include <cstdint>
 #include <cstring>
+#include <cstdlib>
 #include <mutex>
 #include <string>
 #include <thread>
 #include <vector>
+
+#include "Haptics.h"
 
 #define LOG_TAG "android.hardware.vibrator-service.emerald"
 #define ALOGI(...) __android_log_print(ANDROID_LOG_INFO, LOG_TAG, __VA_ARGS__)
@@ -36,269 +40,192 @@ using aidl::android::hardware::vibrator::IVibratorCallback;
 
 namespace {
 
-/**
- * Finds and opens the awinic_haptic force-feedback input event device.
- */
-int openAwinicInputDevice() {
-    for (int i = 0; i < 32; ++i) {
-        std::string path = "/dev/input/event" + std::to_string(i);
-        int fd = open(path.c_str(), O_RDWR | O_CLOEXEC);
-        if (fd < 0) continue;
-        char name[128] = {};
-        if (ioctl(fd, EVIOCGNAME(sizeof(name) - 1), name) >= 0) {
-            if (std::strstr(name, "awinic_haptic") != nullptr) {
-                ALOGI("Opened %s (%s)", path.c_str(), name);
-                return fd;
-            }
-        }
-        close(fd);
+constexpr char kVoltagePath[] = "/sys/class/power_supply/battery/voltage_now";
+constexpr char kGainPath[] = "/sys/bus/i2c/devices/6-005a/gain";
+constexpr char kCompensationPath[] = "/sys/bus/i2c/devices/6-005a/ram_vbat_comp";
+constexpr char kSequencePath[] = "/sys/bus/i2c/devices/6-005a/seq";
+constexpr char kLoopPath[] = "/sys/bus/i2c/devices/6-005a/loop";
+constexpr char kBrightnessPath[] = "/sys/bus/i2c/devices/6-005a/leds/awinic_vibrator/brightness";
+
+struct Pulse {
+    int16_t waveId;
+    int32_t durationMs;
+    float amplitude;
+};
+
+// Use original RAM waves 1 (click), 8 (light tick), and 9 (low tick).
+// Their waveforms include the original drive/braking shape. LED brightness
+// starts them synchronously and restores the driver's saved F0 trim, while
+// gain_store accepts the complete 0..128 amplitude range. FF_PERIODIC would
+// remap IDs, queue playback, and floor all small scales to 30/128.
+// Every profile uses the full nominal gain at scale=1. Distinctions come from
+// the stock waveform, not hidden per-effect attenuation. Android's requested
+// scale/strength (including user intensity settings) is the only attenuation.
+// Sweeps (SPIN/RISE/FALL/THUD) are not aliases for these short transients.
+std::optional<Pulse> primitivePulse(CompositePrimitive primitive) {
+    switch (primitive) {
+        case CompositePrimitive::NOOP:       return Pulse{0, 0, 0.0f};
+        case CompositePrimitive::CLICK:      return Pulse{1, 20, 1.0f};
+        case CompositePrimitive::LIGHT_TICK: return Pulse{8, 15, 1.0f};
+        case CompositePrimitive::LOW_TICK:   return Pulse{9, 15, 1.0f};
+        default:                            return std::nullopt;
     }
-    ALOGE("Failed to find awinic_haptic input device");
-    return -1;
 }
 
-float strengthToAmplitude(EffectStrength strength) {
+std::optional<Pulse> effectPulse(Effect effect) {
+    switch (effect) {
+        case Effect::CLICK:        return Pulse{1, 20, 1.0f};
+        case Effect::DOUBLE_CLICK: return Pulse{1, 20, 1.0f};
+        case Effect::HEAVY_CLICK:  return Pulse{1, 30, 1.0f};
+        case Effect::TICK:         return Pulse{8, 15, 1.0f};
+        case Effect::TEXTURE_TICK: return Pulse{9, 15, 1.0f};
+        default:                  return std::nullopt;
+    }
+}
+
+float strengthAmplitude(EffectStrength strength) {
     switch (strength) {
-        case EffectStrength::LIGHT:
-            return 0.35f;
-        case EffectStrength::MEDIUM:
-            return 0.65f;
-        case EffectStrength::STRONG:
-            return 1.0f;
-        default:
-            return 0.65f;
+        case EffectStrength::LIGHT:  return 0.35f;
+        case EffectStrength::MEDIUM: return 0.65f;
+        case EffectStrength::STRONG: return 1.0f;
+        default:                    return -1.0f;
     }
 }
 
-int16_t effectToHwId(Effect effect) {
-    switch (effect) {
-        case Effect::CLICK:
-            return 0;
-        case Effect::DOUBLE_CLICK:
-            return 1;
-        case Effect::TICK:
-            return 2;
-        case Effect::THUD:
-            return 3;
-        case Effect::POP:
-            return 4;
-        case Effect::HEAVY_CLICK:
-            return 5;
-        case Effect::TEXTURE_TICK:
-            return 2;
-        default:
-            return -1;
-    }
+bool writeText(const char* path, const std::string& text) {
+    int fd = open(path, O_WRONLY | O_CLOEXEC);
+    if (fd < 0) return false;
+    const bool success = write(fd, text.data(), text.size()) == static_cast<ssize_t>(text.size());
+    close(fd);
+    return success;
 }
 
-int32_t effectDurationMs(Effect effect) {
-    switch (effect) {
-        case Effect::CLICK:
-            return 20;
-        case Effect::DOUBLE_CLICK:
-            return 80;
-        case Effect::TICK:
-            return 15;
-        case Effect::THUD:
-            return 25;
-        case Effect::POP:
-            return 20;
-        case Effect::HEAVY_CLICK:
-            return 30;
-        case Effect::TEXTURE_TICK:
-            return 15;
-        default:
-            return -1;
-    }
+bool writeValue(const char* path, int value) {
+    return writeText(path, std::to_string(value));
 }
 
-int16_t primitiveToHwId(CompositePrimitive primitive) {
-    switch (primitive) {
-        case CompositePrimitive::CLICK:
-            return 0;
-        case CompositePrimitive::THUD:
-            return 3;
-        case CompositePrimitive::SPIN:
-            return 4;
-        case CompositePrimitive::QUICK_RISE:
-            return 4;
-        case CompositePrimitive::SLOW_RISE:
-            return 5;
-        case CompositePrimitive::QUICK_FALL:
-            return 2;
-        case CompositePrimitive::LOW_TICK:
-            return 2;
-        default:
-            return -1;
-    }
-}
-
-int32_t primitiveDurationMs(CompositePrimitive primitive) {
-    switch (primitive) {
-        case CompositePrimitive::CLICK:
-            return 20;
-        case CompositePrimitive::THUD:
-            return 25;
-        case CompositePrimitive::SPIN:
-            return 20;
-        case CompositePrimitive::QUICK_RISE:
-            return 20;
-        case CompositePrimitive::SLOW_RISE:
-            return 30;
-        case CompositePrimitive::QUICK_FALL:
-            return 15;
-        case CompositePrimitive::LOW_TICK:
-            return 15;
-        default:
-            return -1;
-    }
-}
-
-/**
- * AIDL IVibrator/default implementation for Xiaomi emerald (awinic_haptic).
- * Uses FF_PERIODIC + FF_CUSTOM for hardware RAM/RTP effects and primitives,
- * and FF_CONSTANT for arbitrary duration oneshot vibrations.
- */
+// A single cancellable worker owns timing. Replacing a request wakes it
+// immediately; no detached sleepers or stale callbacks can stop a newer effect.
 class EmeraldVibrator : public BnVibrator {
   public:
-    EmeraldVibrator() : mFd(openAwinicInputDevice()) {}
+    EmeraldVibrator() : mWorker(&EmeraldVibrator::run, this),
+                        mVoltageWorker(&EmeraldVibrator::monitorVoltage, this) {}
     ~EmeraldVibrator() override {
-        if (mFd >= 0) close(mFd);
+        {
+            std::lock_guard<std::mutex> lock(mLock);
+            mExit = true;
+            cancelLocked();
+        }
+        mCondition.notify_all();
+        mWorker.join();
+        mVoltageWorker.join();
     }
 
-    ndk::ScopedAStatus getCapabilities(int32_t* _aidl_return) override {
-        *_aidl_return = static_cast<int32_t>(IVibrator::CAP_ON_CALLBACK) |
-                        static_cast<int32_t>(IVibrator::CAP_PERFORM_CALLBACK) |
-                        static_cast<int32_t>(IVibrator::CAP_AMPLITUDE_CONTROL) |
-                        static_cast<int32_t>(IVibrator::CAP_COMPOSE_EFFECTS);
+    ndk::ScopedAStatus getCapabilities(int32_t* result) override {
+        *result = IVibrator::CAP_ON_CALLBACK | IVibrator::CAP_PERFORM_CALLBACK |
+                  IVibrator::CAP_AMPLITUDE_CONTROL | IVibrator::CAP_COMPOSE_EFFECTS;
         return ndk::ScopedAStatus::ok();
     }
 
     ndk::ScopedAStatus off() override {
-        mGen.fetch_add(1, std::memory_order_relaxed);
         std::lock_guard<std::mutex> lock(mLock);
-        stopLocked();
+        cancelLocked();
         return ndk::ScopedAStatus::ok();
     }
 
     ndk::ScopedAStatus on(int32_t timeoutMs,
-                          const std::shared_ptr<IVibratorCallback>& callback) override {
-        if (timeoutMs <= 0) {
-            return ndk::ScopedAStatus::fromExceptionCode(EX_ILLEGAL_ARGUMENT);
-        }
-        uint64_t gen = mGen.fetch_add(1, std::memory_order_relaxed) + 1;
-        {
-            std::lock_guard<std::mutex> lock(mLock);
-            if (!playConstantLocked(timeoutMs, mAmplitude)) {
-                return ndk::ScopedAStatus::fromExceptionCode(EX_ILLEGAL_STATE);
-            }
-        }
-        if (callback) {
-            std::thread([this, timeoutMs, callback, gen]() {
-                std::this_thread::sleep_for(std::chrono::milliseconds(timeoutMs));
-                if (mGen.load(std::memory_order_relaxed) == gen) {
-                    std::lock_guard<std::mutex> lock(mLock);
-                    if (mGen.load(std::memory_order_relaxed) == gen) stopLocked();
-                }
-                callback->onComplete();
-            }).detach();
-        }
+                         const std::shared_ptr<IVibratorCallback>& callback) override {
+        if (timeoutMs <= 0) return illegalArgument();
+        std::lock_guard<std::mutex> lock(mLock);
+        if (!readyLocked()) return illegalState();
+        cancelLocked();
+        mConstant = true;
+        // on() must start before returning: the framework sets the amplitude
+        // immediately afterwards. setAmplitude() updates this active waveform.
+        if (!playConstantLocked(timeoutMs)) return illegalState();
+        mPending = Work{{}, callback, timeoutMs};
+        mCondition.notify_all();
         return ndk::ScopedAStatus::ok();
     }
 
     ndk::ScopedAStatus perform(Effect effect, EffectStrength strength,
-                               const std::shared_ptr<IVibratorCallback>& callback,
-                               int32_t* _aidl_return) override {
-        int16_t hwId = effectToHwId(effect);
-        int32_t dur = effectDurationMs(effect);
-        if (hwId < 0 || dur < 0) {
-            return ndk::ScopedAStatus::fromExceptionCode(EX_UNSUPPORTED_OPERATION);
+                              const std::shared_ptr<IVibratorCallback>& callback,
+                              int32_t* result) override {
+        auto pulse = effectPulse(effect);
+        if (!pulse) return unsupported();
+        const float amplitude = strengthAmplitude(strength);
+        if (amplitude < 0) return illegalArgument();
+        pulse->amplitude *= amplitude;
+        std::lock_guard<std::mutex> lock(mLock);
+        if (!readyLocked()) return illegalState();
+        cancelLocked();
+        int duration;
+        if (!playPulseLocked(*pulse, &duration)) return illegalState();
+        Work work{{Step{*pulse, 0, duration, true}}, callback, 0};
+        *result = duration;
+        if (effect == Effect::DOUBLE_CLICK) {
+            work.steps.push_back(Step{*pulse, 52, pulse->durationMs, false});
+            *result += 52 + pulse->durationMs;
         }
-        float amp = strengthToAmplitude(strength);
-        uint64_t gen = mGen.fetch_add(1, std::memory_order_relaxed) + 1;
-        int32_t actualDur = dur;
-        {
-            std::lock_guard<std::mutex> lock(mLock);
-            if (!playPeriodicLocked(hwId, dur, amp, &actualDur)) {
-                return ndk::ScopedAStatus::fromExceptionCode(EX_ILLEGAL_STATE);
-            }
-        }
-        if (callback) {
-            std::thread([this, actualDur, callback, gen]() {
-                std::this_thread::sleep_for(std::chrono::milliseconds(actualDur));
-                if (mGen.load(std::memory_order_relaxed) == gen) {
-                    std::lock_guard<std::mutex> lock(mLock);
-                    if (mGen.load(std::memory_order_relaxed) == gen) stopLocked();
-                }
-                callback->onComplete();
-            }).detach();
-        }
-        *_aidl_return = actualDur;
+        mPending = std::move(work);
+        mCondition.notify_all();
         return ndk::ScopedAStatus::ok();
     }
 
-    ndk::ScopedAStatus getSupportedEffects(std::vector<Effect>* _aidl_return) override {
-        *_aidl_return = {
-            Effect::CLICK,
-            Effect::DOUBLE_CLICK,
-            Effect::TICK,
-            Effect::THUD,
-            Effect::POP,
-            Effect::HEAVY_CLICK,
-            Effect::TEXTURE_TICK,
-        };
+    ndk::ScopedAStatus getSupportedEffects(std::vector<Effect>* result) override {
+        *result = {Effect::CLICK, Effect::DOUBLE_CLICK, Effect::TICK,
+                   Effect::HEAVY_CLICK, Effect::TEXTURE_TICK};
         return ndk::ScopedAStatus::ok();
     }
 
     ndk::ScopedAStatus setAmplitude(float amplitude) override {
-        if (amplitude <= 0.0f || amplitude > 1.0f) {
-            return ndk::ScopedAStatus::fromExceptionCode(EX_ILLEGAL_ARGUMENT);
-        }
+        if (!emerald::haptics::validScale(amplitude) || amplitude == 0) return illegalArgument();
         std::lock_guard<std::mutex> lock(mLock);
         mAmplitude = amplitude;
-        setGainLocked(amplitude);
+        if (mConstant && !setGainLocked(amplitude)) return illegalState();
         return ndk::ScopedAStatus::ok();
     }
 
-    ndk::ScopedAStatus setExternalControl(bool enabled) override {
-        (void)enabled;
-        return ndk::ScopedAStatus::fromExceptionCode(EX_UNSUPPORTED_OPERATION);
+    ndk::ScopedAStatus setExternalControl(bool) override { return unsupported(); }
+    ndk::ScopedAStatus getCompositionDelayMax(int32_t* result) override {
+        *result = 1000;
+        return ndk::ScopedAStatus::ok();
     }
-
-    ndk::ScopedAStatus getCompositionDelayMax(int32_t* _aidl_return) override {
-        *_aidl_return = 1000;
+    ndk::ScopedAStatus getCompositionSizeMax(int32_t* result) override {
+        *result = 128;
+        return ndk::ScopedAStatus::ok();
+    }
+    ndk::ScopedAStatus getSupportedPrimitives(std::vector<CompositePrimitive>* result) override {
+        *result = {CompositePrimitive::NOOP, CompositePrimitive::CLICK,
+                   CompositePrimitive::LIGHT_TICK, CompositePrimitive::LOW_TICK};
+        return ndk::ScopedAStatus::ok();
+    }
+    ndk::ScopedAStatus getPrimitiveDuration(CompositePrimitive primitive, int32_t* result) override {
+        auto pulse = primitivePulse(primitive);
+        if (!pulse) return unsupported();
+        *result = pulse->durationMs;
         return ndk::ScopedAStatus::ok();
     }
 
-    ndk::ScopedAStatus getCompositionSizeMax(int32_t* _aidl_return) override {
-        *_aidl_return = 128;
-        return ndk::ScopedAStatus::ok();
-    }
-
-    ndk::ScopedAStatus getSupportedPrimitives(
-        std::vector<CompositePrimitive>* _aidl_return) override {
-        *_aidl_return = {
-            CompositePrimitive::CLICK,
-            CompositePrimitive::THUD,
-            CompositePrimitive::SPIN,
-            CompositePrimitive::QUICK_RISE,
-            CompositePrimitive::SLOW_RISE,
-            CompositePrimitive::QUICK_FALL,
-            CompositePrimitive::LOW_TICK,
-        };
-        return ndk::ScopedAStatus::ok();
-    }
-
-    ndk::ScopedAStatus getPrimitiveDuration(CompositePrimitive primitive,
-                                            int32_t* _aidl_return) override {
-        int32_t dur = primitiveDurationMs(primitive);
-        if (dur < 0) {
-            return ndk::ScopedAStatus::fromExceptionCode(EX_UNSUPPORTED_OPERATION);
+    ndk::ScopedAStatus compose(const std::vector<CompositeEffect>& composite,
+                              const std::shared_ptr<IVibratorCallback>& callback) override {
+        if (composite.empty() || composite.size() > 128) return illegalArgument();
+        Work work{{}, callback, 0};
+        for (const auto& item : composite) {
+            if (item.delayMs < 0 || item.delayMs > 1000 ||
+                !emerald::haptics::validScale(item.scale)) return illegalArgument();
+            auto pulse = primitivePulse(item.primitive);
+            if (!pulse) return unsupported();
+            pulse->amplitude *= item.scale;
+            work.steps.push_back(Step{*pulse, item.delayMs, pulse->durationMs, false});
         }
-        *_aidl_return = dur;
+        std::lock_guard<std::mutex> lock(mLock);
+        if (!readyLocked()) return illegalState();
+        cancelLocked();
+        mPending = std::move(work);
+        mCondition.notify_all();
         return ndk::ScopedAStatus::ok();
     }
-
     ndk::ScopedAStatus getResonantFrequency(float* /*_aidl_return*/) override {
         return ndk::ScopedAStatus::fromExceptionCode(EX_UNSUPPORTED_OPERATION);
     }
@@ -338,48 +265,6 @@ class EmeraldVibrator : public BnVibrator {
         return ndk::ScopedAStatus::fromExceptionCode(EX_UNSUPPORTED_OPERATION);
     }
 
-    ndk::ScopedAStatus compose(const std::vector<CompositeEffect>& composite,
-                               const std::shared_ptr<IVibratorCallback>& callback) override {
-        if (composite.empty() || composite.size() > 128) {
-            return ndk::ScopedAStatus::fromExceptionCode(EX_ILLEGAL_ARGUMENT);
-        }
-        for (const auto& item : composite) {
-            if (item.delayMs < 0 || item.delayMs > 1000 ||
-                item.scale < 0.0f || item.scale > 1.0f ||
-                primitiveToHwId(item.primitive) < 0) {
-                return ndk::ScopedAStatus::fromExceptionCode(EX_ILLEGAL_ARGUMENT);
-            }
-        }
-
-        uint64_t gen = mGen.fetch_add(1, std::memory_order_relaxed) + 1;
-        std::thread([this, composite, callback, gen]() {
-            for (const auto& item : composite) {
-                if (mGen.load(std::memory_order_relaxed) != gen) break;
-                if (item.delayMs > 0) {
-                    std::this_thread::sleep_for(std::chrono::milliseconds(item.delayMs));
-                }
-                if (mGen.load(std::memory_order_relaxed) != gen) break;
-                int16_t hwId = primitiveToHwId(item.primitive);
-                int32_t dur = primitiveDurationMs(item.primitive);
-                int32_t actualDur = dur;
-                float amp = std::max(item.scale, 0.20f);
-                {
-                    std::lock_guard<std::mutex> lock(mLock);
-                    if (mGen.load(std::memory_order_relaxed) != gen) break;
-                    playPeriodicLocked(hwId, dur, amp, &actualDur);
-                }
-                std::this_thread::sleep_for(std::chrono::milliseconds(actualDur));
-            }
-            if (mGen.load(std::memory_order_relaxed) == gen) {
-                std::lock_guard<std::mutex> lock(mLock);
-                if (mGen.load(std::memory_order_relaxed) == gen) stopLocked();
-            }
-            if (callback) callback->onComplete();
-        }).detach();
-
-        return ndk::ScopedAStatus::ok();
-    }
-
     ndk::ScopedAStatus getSupportedAlwaysOnEffects(std::vector<Effect>* _aidl_return) override {
         (void)_aidl_return;
         return ndk::ScopedAStatus::fromExceptionCode(EX_UNSUPPORTED_OPERATION);
@@ -397,120 +282,193 @@ class EmeraldVibrator : public BnVibrator {
         return ndk::ScopedAStatus::fromExceptionCode(EX_UNSUPPORTED_OPERATION);
     }
 
+
   private:
-    void setGainLocked(float amplitude) {
-        if (mFd < 0) return;
-        float clamped = std::clamp(amplitude, 0.05f, 1.0f);
-        struct input_event gain {};
-        gain.type = EV_FF;
-        gain.code = FF_GAIN;
-        gain.value = static_cast<int32_t>(clamped * 0xFFFF);
-        write(mFd, &gain, sizeof(gain));
+    struct Step {
+        Pulse pulse;
+        int32_t delayMs;
+        int32_t durationMs;
+        bool started;
+    };
+    struct Work {
+        std::vector<Step> steps;
+        std::shared_ptr<IVibratorCallback> callback;
+        int32_t constantMs;
+    };
+
+    static ndk::ScopedAStatus illegalArgument() {
+        return ndk::ScopedAStatus::fromExceptionCode(EX_ILLEGAL_ARGUMENT);
+    }
+    static ndk::ScopedAStatus illegalState() {
+        return ndk::ScopedAStatus::fromExceptionCode(EX_ILLEGAL_STATE);
+    }
+    static ndk::ScopedAStatus unsupported() {
+        return ndk::ScopedAStatus::fromExceptionCode(EX_UNSUPPORTED_OPERATION);
+    }
+
+    bool readyLocked() {
+        // F0/OSC measurement nodes are deliberately never read or written:
+        // even reads of f0 can run calibration and change the trim.
+        for (const char* path : {kGainPath, kCompensationPath, kSequencePath,
+                                 kLoopPath, kBrightnessPath}) {
+            if (access(path, W_OK) != 0) {
+                ALOGE("Need writable %s: %s", path, std::strerror(errno));
+                return false;
+            }
+        }
+        return true;
+    }
+
+    bool setGainLocked(float amplitude) {
+        const int gain = emerald::haptics::compensatedGain(amplitude, mBatteryMv.load());
+        // Same 4.2V reference as the stock driver, bounded to the LED API's
+        // nominal 128 maximum. Both battery ADC paths cost ~30ms: monitor on a
+        // separate thread, never stop playback or delay a key for a reading.
+        if (!writeValue(kCompensationPath, 0) || !writeValue(kGainPath, gain)) {
+            ALOGE("gain_store(%d) failed: %s", gain, std::strerror(errno));
+            return false;
+        }
+        mLastGain = gain;
+        return true;
+    }
+
+    void monitorVoltage() {
+        std::unique_lock<std::mutex> lock(mLock);
+        while (!mExit) {
+            lock.unlock();
+            updateVoltage();
+            lock.lock();
+            mCondition.wait_for(lock, std::chrono::seconds(30), [this] { return mExit; });
+        }
+    }
+
+    void updateVoltage() {
+        char voltage[32] = {};
+        const int fd = open(kVoltagePath, O_RDONLY | O_CLOEXEC);
+        const ssize_t length = fd < 0 ? -1 : read(fd, voltage, sizeof(voltage) - 1);
+        if (fd >= 0) close(fd);
+        const long microvolts = length > 0 ? std::strtol(voltage, nullptr, 10) : 0;
+        if (microvolts < 2500000 || microvolts > 5500000) {
+            ALOGE("Invalid battery voltage for haptic compensation: %ld", microvolts);
+            return;
+        }
+        mBatteryMv.store(microvolts / 1000);
     }
 
     void stopLocked() {
-        if (mFd < 0 || mEffectId < 0) return;
-        struct input_event stop {};
-        stop.type = EV_FF;
-        stop.code = static_cast<uint16_t>(mEffectId);
-        stop.value = 0;
-        write(mFd, &stop, sizeof(stop));
-        ioctl(mFd, EVIOCRMFF, mEffectId);
-        mEffectId = -1;
+        mConstant = false;
+        if (mRamActive) {
+            writeValue(kBrightnessPath, 0);
+            mRamActive = false;
+        }
     }
 
-    bool playPeriodicLocked(int16_t hwEffectId, int32_t fallbackMs, float amplitude, int32_t* outMs) {
-        if (mFd < 0) {
-            mFd = openAwinicInputDevice();
-            if (mFd < 0) return false;
-        }
+    void cancelLocked() {
+        ++mGeneration;
+        mPending.reset();
         stopLocked();
-        setGainLocked(amplitude);
+        mCondition.notify_all();
+    }
 
-        float clamped = std::clamp(amplitude, 0.05f, 1.0f);
-        int16_t data[6] = {hwEffectId, 0, 0, 0, 0, 0};
-        struct ff_effect effect {};
-        effect.type = FF_PERIODIC;
-        effect.id = -1;
-        effect.replay.length = 0;
-        effect.replay.delay = 0;
-        effect.u.periodic.waveform = FF_CUSTOM;
-        effect.u.periodic.magnitude = static_cast<int16_t>(clamped * 0x7FFF);
-        effect.u.periodic.custom_len = 6;
-        effect.u.periodic.custom_data = data;
-
-        if (ioctl(mFd, EVIOCSFF, &effect) < 0) {
-            ALOGE("FF_PERIODIC EVIOCSFF failed (id=%d): %s, falling back to FF_CONSTANT",
-                  hwEffectId, std::strerror(errno));
-            *outMs = fallbackMs;
-            return playConstantLocked(fallbackMs, amplitude);
-        }
-        setGainLocked(clamped);
-        mEffectId = effect.id;
-        *outMs = (data[1] > 0) ? data[1] : fallbackMs;
-
-        struct input_event play {};
-        play.type = EV_FF;
-        play.code = static_cast<uint16_t>(mEffectId);
-        play.value = 1;
-        if (write(mFd, &play, sizeof(play)) < 0) {
-            ALOGE("write EV_FF play failed: %s", std::strerror(errno));
-            return false;
-        }
+    bool playPulseLocked(const Pulse& pulse, int32_t* durationMs) {
+        *durationMs = pulse.durationMs;
+        stopLocked();
+        // Zero scale is silence, retaining its timeline duration.
+        if (pulse.waveId == 0 || emerald::haptics::hardwareGain(pulse.amplitude) == 0) return true;
+        const std::string sequence = "0 " + std::to_string(pulse.waveId);
+        if (!writeText(kSequencePath, sequence) || !writeText(kSequencePath, "1 0") ||
+            !writeText(kLoopPath, "0 0") || !setGainLocked(pulse.amplitude) ||
+            !writeValue(kBrightnessPath, 1)) return false;
+        mRamActive = true;
+#ifdef EMERALD_HAPTICS_DEBUG
+        ALOGI("RAM wave=%d scale=%.4f compensatedGain=%d duration=%dms", pulse.waveId,
+              pulse.amplitude, mLastGain, *durationMs);
+#endif
         return true;
     }
 
-    bool playConstantLocked(int32_t durationMs, float amplitude) {
-        if (mFd < 0) {
-            mFd = openAwinicInputDevice();
-            if (mFd < 0) return false;
-        }
+    bool playConstantLocked(int32_t /*durationMs*/) {
         stopLocked();
-        setGainLocked(amplitude);
-
-        struct ff_effect effect {};
-        effect.type = FF_CONSTANT;
-        effect.id = -1;
-        effect.replay.length = static_cast<uint16_t>(std::clamp(durationMs, 1, 65535));
-        effect.replay.delay = 0;
-        effect.u.constant.level = 0x7FFF;
-
-        if (ioctl(mFd, EVIOCSFF, &effect) < 0) {
-            ALOGE("FF_CONSTANT EVIOCSFF failed: %s", std::strerror(errno));
-            return false;
-        }
-        mEffectId = effect.id;
-
-        struct input_event play {};
-        play.type = EV_FF;
-        play.code = static_cast<uint16_t>(mEffectId);
-        play.value = 1;
-        if (write(mFd, &play, sizeof(play)) < 0) {
-            ALOGE("write EV_FF play failed: %s", std::strerror(errno));
-            return false;
-        }
+        // Wave 11 is the original stock repeating waveform (effect boundary
+        // 10 + 1), also used by FF_CONSTANT. Use the same synchronous path as
+        // transients so amplitude changes do not race queued FF work.
+        if (!writeText(kSequencePath, "0 b") || !writeText(kSequencePath, "1 0") ||
+            !writeText(kLoopPath, "0 f") || !setGainLocked(mAmplitude) ||
+            !writeValue(kBrightnessPath, 1)) return false;
+        mConstant = true;
+        mRamActive = true;
         return true;
     }
 
-    int mFd = -1;
-    int mEffectId = -1;
+    bool waitLocked(std::unique_lock<std::mutex>& lock, int32_t ms, uint64_t generation) {
+        return !mCondition.wait_for(lock, std::chrono::milliseconds(ms), [this, generation] {
+            return mExit || mGeneration != generation;
+        });
+    }
+
+    void run() {
+        std::unique_lock<std::mutex> lock(mLock);
+        while (!mExit) {
+            mCondition.wait(lock, [this] { return mExit || mPending.has_value(); });
+            if (mExit) break;
+            Work work = std::move(*mPending);
+            mPending.reset();
+            const uint64_t generation = mGeneration;
+            bool complete = true;
+            if (work.constantMs > 0) {
+                complete = waitLocked(lock, work.constantMs, generation);
+            } else {
+                for (auto& step : work.steps) {
+                    if (!waitLocked(lock, step.delayMs, generation)) { complete = false; break; }
+                    if (!step.started && !playPulseLocked(step.pulse, &step.durationMs)) {
+                        ALOGE("Composition playback failed");
+                        complete = false;
+                        break;
+                    }
+                    if (!waitLocked(lock, step.durationMs, generation)) { complete = false; break; }
+                }
+            }
+            if (mGeneration == generation) stopLocked();
+            if (complete && work.callback) {
+                lock.unlock();
+                work.callback->onComplete();
+                lock.lock();
+            }
+        }
+    }
+
+    int mLastGain = 0;
+    std::atomic<int> mBatteryMv{4200};
     float mAmplitude = 1.0f;
+    bool mConstant = false;
+    bool mRamActive = false;
+    bool mExit = false;
+    uint64_t mGeneration = 0;
     std::mutex mLock;
-    std::atomic<uint64_t> mGen{0};
+    std::condition_variable mCondition;
+    std::optional<Work> mPending;
+    std::thread mWorker;
+    std::thread mVoltageWorker;
 };
 
 }  // namespace
 
 int main() {
     ABinderProcess_setThreadPoolMaxThreadCount(0);
-    std::shared_ptr<EmeraldVibrator> vib = ndk::SharedRefBase::make<EmeraldVibrator>();
+    auto vib = ndk::SharedRefBase::make<EmeraldVibrator>();
     const std::string instance = std::string(EmeraldVibrator::descriptor) + "/default";
-    binder_status_t status = AServiceManager_addService(vib->asBinder().get(), instance.c_str());
+    const binder_status_t status = AServiceManager_addService(vib->asBinder().get(), instance.c_str());
     if (status != STATUS_OK) {
         ALOGE("Failed to register %s: %d", instance.c_str(), status);
         return 1;
     }
-    ALOGI("Registered %s", instance.c_str());
+    ALOGI("Registered %s (calibrated RAM haptics, build %s)", instance.c_str(),
+#ifdef EMERALD_HAPTICS_DEBUG
+          "debug"
+#else
+          "platform"
+#endif
+    );
     ABinderProcess_joinThreadPool();
     return 0;
 }
