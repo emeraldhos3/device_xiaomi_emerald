@@ -598,3 +598,10 @@ PRODUCT_COPY_FILES += \
 # active. Its explicit su domain is available only in userdebug/eng builds.
 PRODUCT_PACKAGES_DEBUG += \
     emerald_bootlog
+
+# Android Virtualization Framework (AVF) + Linux Terminal (GenieZone /dev/gzvm).
+# VmTerminalApp and vmnic are bundled inside com.android.virt when PRODUCT_AVF_ENABLED=true
+# (cp2a inherits RELEASE_AVF_SUPPORT_CUSTOM_VM_WITH_PARAVIRTUALIZED_DEVICES=true and
+# RELEASE_AVF_ENABLE_NETWORK=true from bp1a).
+PRODUCT_AVF_ENABLED := true
+PRODUCT_AVF_REMOTE_ATTESTATION_DISABLED := true
