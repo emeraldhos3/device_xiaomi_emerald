@@ -6,6 +6,9 @@ cc_library_shared {
     srcs: ["TorchStrength.cpp"],
     cflags: ["-Wall", "-Wextra", "-Werror", "-fvisibility=hidden"],
     version_script: "exports.map",
+    header_libs: [
+        "libcutils_headers",
+    ],
     shared_libs: [
         "android.hardware.camera.device-V3-ndk",
         "libbinder_ndk",
