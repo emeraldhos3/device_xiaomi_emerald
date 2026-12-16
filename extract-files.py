@@ -14,6 +14,8 @@
 import json
 from pathlib import Path
 
+from compat.mi_thermald_fixup import fix_mi_thermald_screen_state
+
 from extract_utils.fixups_blob import (
     blob_fixup,
     blob_fixups_user_type,
@@ -33,6 +35,8 @@ for filename, changes in json.loads(
     (Path(__file__).parent / 'compat/blob-fixups.json').read_text()
 ).items():
     fixup = blob_fixup()
+    if changes.get('mi_thermald_screen_state'):
+        fixup.call(fix_mi_thermald_screen_state, need_tmp_dir=False)
     for old, new in changes.get('replace_needed', {}).items():
         fixup.replace_needed(old, new)
     for needed in changes.get('add_needed', []):
