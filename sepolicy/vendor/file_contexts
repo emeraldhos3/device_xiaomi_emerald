@@ -183,6 +183,3 @@
 # 4) gsort — раздел MI_RIC (сток 305 vendor_file_contexts:1473); AVC open/read/write на
 #    /dev/block/sdc70 = by-name/gsort под родовым block_device.
 /dev/block/by-name/gsort           u:object_r:gsort_block_device:s0
-
-# Extra source-built module; stock vendor_dlkm remains untouched.
-/(vendor|system/vendor)/lib/modules-extra(/.*)?    u:object_r:vendor_kernel_modules:s0

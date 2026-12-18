@@ -26,7 +26,8 @@ mkdir -p "$out/aidl/src" "$out/aidl/include"
     -I"$binder/include_ndk" -I"$source_root/system/media/camera/include" \
     -I"$source_root/system/core/libcutils/include" "$work/TorchStrength.cpp" \
     -L"$libs" -lbinder_ndk -lcamera_metadata -llog -ldl \
-    -Wl,--build-id=sha1 -Wl,--no-undefined -Wl,--version-script="$work/exports.map" \
+    -Wl,--build-id=sha1 -Wl,--no-undefined -Wl,-z,global \
+    -Wl,--version-script="$work/exports.map" \
     -o "$out/libemerald_torch.so"
 python3 - "$llvm/llvm-nm" "$out/libemerald_torch.so" "$work/exports.map" <<'PY'
 import re

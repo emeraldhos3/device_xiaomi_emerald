@@ -9,6 +9,11 @@
       "libemerald_crypto_compat.so"
     ]
   },
+  "vendor/bin/hw/mt6789/camerahalserver": {
+    "add_needed": [
+      "libemerald_torch.so"
+    ]
+  },
   "vendor/bin/hw/vendor.xiaomi.sensor.citsensorservice.aidl": {
     "replace_needed": {
       "libtinyxml2.so": "libtinyxml2_emerald.so"
@@ -16,6 +21,11 @@
   },
   "vendor/bin/mi_thermald": {
     "mi_thermald_screen_state": true
+  },
+  "vendor/etc/init.insmod.mt6789.cfg": {
+    "regex_replace": {
+      "(?m)^modprobe\\|\\*\\n(?!insmod\\|/vendor/lib/modules-extra/emerald_torch\\.ko\\n)": "modprobe|*\ninsmod|/vendor/lib/modules-extra/emerald_torch.ko\n"
+    }
   },
   "vendor/lib/android.hardware.audio.core-impl-mediatek.so": {
     "add_needed": [

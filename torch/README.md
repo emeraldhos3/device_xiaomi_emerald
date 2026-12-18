@@ -2,22 +2,24 @@
 
 The ROM builds `libemerald_torch` from `TorchStrength.cpp` with Soong. No
 precompiled shim, KSU, camera capture session or renamed camera executable is
-needed. The original MediaTek camerahalserver executable and symlink stay intact.
+needed. The service uses the MediaTek camerahalserver at its standard path.
 
 ## Runtime path
 
 SystemUI's existing flashlight-strength dialog calls CameraManager, which calls
-the vendor AIDL camera provider. The service rc adds
-`LD_PRELOAD=/vendor/lib64/libemerald_torch.so`. The shim exports only five audited
-vendor hooks, preserves the original `setTorchMode` resource arbitration, extends
-flash metadata, and sends current requests to
+the vendor AIDL camera provider. The extraction fixup adds a `DT_NEEDED` entry for
+`libemerald_torch.so` to camerahalserver. Bionic ignores `LD_PRELOAD` in the
+service's secure execution mode. The shim exports five audited vendor hooks,
+preserves the original `setTorchMode` resource arbitration, extends flash
+metadata, and sends current requests to
 `/sys/module/emerald_torch/parameters/current_ua`.
 
 The `emerald_torch` adapter calls the existing `hq_led_class` exports for NU6601.
 It is packaged separately at `/vendor/lib/modules-extra/emerald_torch.ko` and
-loaded after `vendor.all.modules.ready=1` in post-fs-data. Stock vendor/odm DLKM
-images are preserved. Init sets cameraserver:camera/0660; SELinux grants only the
-camera HAL domain access to the separately labelled parameter.
+loaded by the stock MediaTek module loader after the main module list and before
+it signals `vendor.all.modules.ready=1`. Init then sets cameraserver:camera/0660
+in post-fs-data. SELinux grants the camera HAL domain access to the separately
+labelled parameter.
 
 Rear physical camera 0 and rear logical camera 4 share the flash. Both advertise
 12 levels, with default 5 (100 mA). The table is expressed in microamps:
@@ -47,10 +49,9 @@ the GNU Build ID of the library owning the original characteristics method:
 
 A different Build ID or missing/inaccessible kernel parameter leaves the original
 methods in control and does not advertise extra levels. A missing preload library
-or unresolved runtime dependency is a deployment error, not covered by this ABI
-fallback. When updating camera blobs, re-audit the methods, calling conventions,
-ID field, callbacks and metadata before changing the expected Build ID. No vendor
-ELF bytes are patched by this integration.
+or unresolved runtime dependency prevents camerahalserver from starting. When
+updating camera blobs, re-audit the methods, calling conventions, ID field,
+callbacks and metadata before changing the expected Build ID.
 
 ## QS and build integration
 

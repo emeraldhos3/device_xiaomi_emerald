@@ -1,7 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 on post-fs-data
     wait_for_prop vendor.all.modules.ready 1
-    insmod /vendor/lib/modules-extra/emerald_torch.ko
     chown cameraserver camera /sys/module/emerald_torch/parameters/current_ua
     chmod 0660 /sys/module/emerald_torch/parameters/current_ua
 
@@ -13,4 +12,3 @@ service camerahalserver /vendor/bin/hw/camerahalserver
     ioprio rt 4
     capabilities SYS_NICE
     task_profiles CameraServiceCapacity MaxPerformance
-    setenv LD_PRELOAD /vendor/lib64/libemerald_torch.so

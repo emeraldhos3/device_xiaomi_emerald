@@ -5,6 +5,7 @@ cc_library_shared {
     compile_multilib: "64",
     srcs: ["TorchStrength.cpp"],
     cflags: ["-Wall", "-Wextra", "-Werror", "-fvisibility=hidden"],
+    ldflags: ["-Wl,-z,global"],
     version_script: "exports.map",
     header_libs: [
         "libcutils_headers",
