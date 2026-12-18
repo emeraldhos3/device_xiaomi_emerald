@@ -80,7 +80,11 @@ $(error Run device/xiaomi/emerald/build/apply-patches.sh after repo sync for the
 endif
 BOARD_MOVE_GENERIC_RAMDISK_TO_VENDOR_BOOT := true
 BOARD_VENDOR_LINKER_CONFIG_EXCLUDED_STUB_LIBS := libcamera_metadata
-BOARD_RAMDISK_USE_LZ4 := true
+# Both vendor_boot fragments must use the same compression. Verified on GKI 6.12.38.
+ifneq ($(shell grep -Fq BOARD_RAMDISK_USE_ZSTD $(BUILD_SYSTEM)/Makefile && echo true),true)
+$(error Run device/xiaomi/emerald/build/apply-patches.sh for Zstandard ramdisks)
+endif
+BOARD_RAMDISK_USE_ZSTD := true
 
 # Display (stock ro.sf.lcd_density)
 TARGET_SCREEN_DENSITY := 480

@@ -4,8 +4,8 @@
 set -euo pipefail
 patch_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/patches" && pwd)
 android_root=$(cd -- "$patch_dir/../../../../.." && pwd)
-projects=(build/make frameworks/base)
-patches=(build-make.patch frameworks-base.patch)
+projects=(build/make build/make frameworks/base)
+patches=(build-make.patch ramdisk-zstd.patch frameworks-base.patch)
 pending=()
 # Validate the complete series before changing any project.
 for i in "${!projects[@]}"; do

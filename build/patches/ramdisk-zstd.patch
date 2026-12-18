@@ -1,0 +1,137 @@
+--- a/core/Makefile
++++ b/core/Makefile
+@@ -1101,6 +1101,10 @@
+ COMPRESSION_COMMAND_DEPS := $(LZ4)
+ COMPRESSION_COMMAND := $(LZ4) -l -12 --favor-decSpeed
+ RAMDISK_EXT := .lz4
++else ifeq ($(BOARD_RAMDISK_USE_ZSTD),true)
++COMPRESSION_COMMAND_DEPS := $(ZSTD)
++COMPRESSION_COMMAND := $(ZSTD) -q -T1 -10 -c
++RAMDISK_EXT := .zst
+ else ifeq ($(BOARD_RAMDISK_USE_XZ),true)
+ COMPRESSION_COMMAND_DEPS := $(XZ)
+ COMPRESSION_COMMAND := $(XZ) -f -c --check=crc32 --lzma2=dict=32MiB
+@@ -2649,7 +2653,7 @@
+ 
+ ifeq (,$(filter true, $(BOARD_USES_FULL_RECOVERY_IMAGE) $(BOARD_USES_RECOVERY_AS_BOOT) \
+   $(BOARD_INCLUDE_RECOVERY_DTBO) $(BOARD_INCLUDE_RECOVERY_ACPIO) \
+-  $(BOARD_MOVE_RECOVERY_RESOURCES_TO_VENDOR_BOOT) $(BOARD_RAMDISK_USE_LZ4) $(BOARD_RAMDISK_USE_XZ)))
++  $(BOARD_MOVE_RECOVERY_RESOURCES_TO_VENDOR_BOOT) $(BOARD_RAMDISK_USE_LZ4) $(BOARD_RAMDISK_USE_XZ) $(BOARD_RAMDISK_USE_ZSTD)))
+ # Named '.dat' so we don't attempt to use imgdiff for patching it.
+ RECOVERY_RESOURCE_ZIP := $(TARGET_OUT_VENDOR)/etc/recovery-resource.dat
+ ALL_DEFAULT_INSTALLED_MODULES += $(RECOVERY_RESOURCE_ZIP)
+@@ -3908,7 +3912,7 @@
+ ifneq ($(INSTALLED_RECOVERYIMAGE_TARGET),)
+ ifneq ($(BOARD_USES_FULL_RECOVERY_IMAGE),true)
+ ifneq (,$(filter true,$(BOARD_INCLUDE_RECOVERY_DTBO) $(BOARD_INCLUDE_RECOVERY_ACPIO) \
+-      $(BOARD_RAMDISK_USE_LZ4) $(BOARD_RAMDISK_USE_XZ)))
++      $(BOARD_RAMDISK_USE_LZ4) $(BOARD_RAMDISK_USE_XZ) $(BOARD_RAMDISK_USE_ZSTD)))
+ diff_tool := $(HOST_OUT_EXECUTABLES)/bsdiff
+ else
+ diff_tool := $(HOST_OUT_EXECUTABLES)/imgdiff
+@@ -5966,6 +5970,7 @@
+   lpmake \
+   lpunpack \
+   lz4 \
++  zstd \
+   make_f2fs \
+   make_f2fs_casefold \
+   merge_ota \
+@@ -6152,6 +6157,9 @@
+ endif
+ ifeq ($(BOARD_RAMDISK_USE_XZ),true)
+ 	echo "xz_ramdisks=true" >> $@
++endif
++ifeq ($(BOARD_RAMDISK_USE_ZSTD),true)
++	echo "zstd_ramdisks=true" >> $@
+ endif
+ ifneq ($(INSTALLED_VENDOR_BOOTIMAGE_TARGET),)
+ 	echo "vendor_boot=true" >> $@
+--- a/tools/releasetools/common.py
++++ b/tools/releasetools/common.py
+@@ -843,11 +843,14 @@
+   LZ4 = 1
+   GZ = 2
+   XZ = 3
++  ZSTD = 4
+ 
+ 
+ def GetRamdiskFormat(info_dict):
+   if info_dict.get('lz4_ramdisks') == 'true':
+     ramdisk_format = RamdiskFormat.LZ4
++  elif info_dict.get('zstd_ramdisks') == 'true':
++    ramdisk_format = RamdiskFormat.ZSTD
+   elif info_dict.get('xz_ramdisks') == 'true':
+     ramdisk_format = RamdiskFormat.XZ
+   else:
+@@ -1758,13 +1761,16 @@
+   if ramdisk_format == RamdiskFormat.LZ4:
+     p2 = Run(["lz4", "-l", "-12", "--favor-decSpeed"], stdin=p1.stdout,
+              stdout=ramdisk_img.file.fileno())
++  elif ramdisk_format == RamdiskFormat.ZSTD:
++    p2 = Run(["zstd", "-q", "-T1", "-10", "-c"], stdin=p1.stdout,
++             stdout=ramdisk_img.file.fileno())
+   elif ramdisk_format == RamdiskFormat.XZ:
+     p2 = Run(["xz", "-f", "-c", "--check=crc32", "--lzma2=dict=32MiB"], stdin=p1.stdout,
+              stdout=ramdisk_img.file.fileno())
+   elif ramdisk_format == RamdiskFormat.GZ:
+     p2 = Run(["gzip"], stdin=p1.stdout, stdout=ramdisk_img.file.fileno())
+   else:
+-    raise ValueError("Only support lz4, xz or gzip ramdisk format.")
++    raise ValueError("Only support lz4, zstd, xz or gzip ramdisk format.")
+ 
+   p2.wait()
+   p1.wait()
+@@ -4226,7 +4232,7 @@
+   Get build.prop from ramdisk within the boot image
+ 
+   Args:
+-    boot_img: the boot image file. Ramdisk must be compressed with lz4 or gzip format.
++    boot_img: the boot image file. Ramdisk must be compressed with lz4, zstd, xz or gzip.
+ 
+   Return:
+     An extracted file that stores properties in the boot image.
+@@ -4242,6 +4248,8 @@
+     uncompressed_ramdisk = os.path.join(tmp_dir, 'uncompressed_ramdisk')
+     if ramdisk_format == RamdiskFormat.LZ4:
+       RunAndCheckOutput(['lz4', '-d', ramdisk, uncompressed_ramdisk])
++    elif ramdisk_format == RamdiskFormat.ZSTD:
++      RunAndCheckOutput(['zstd', '-q', '-d', '-o', uncompressed_ramdisk, ramdisk])
+     elif ramdisk_format == RamdiskFormat.GZ:
+       with open(ramdisk, 'rb') as input_stream:
+         with open(uncompressed_ramdisk, 'wb') as output_stream:
+@@ -4255,7 +4263,7 @@
+                    stdout=output_stream.fileno())
+           p2.wait()
+     else:
+-      logger.error('Only support lz4, xz or gzip ramdisk format.')
++      logger.error('Only support lz4, zstd, xz or gzip ramdisk format.')
+       return None
+ 
+     abs_uncompressed_ramdisk = os.path.abspath(uncompressed_ramdisk)
+--- a/tools/releasetools/Android.bp
++++ b/tools/releasetools/Android.bp
+@@ -172,6 +172,7 @@
+         "brillo_update_payload",
+         "checkvintf",
+         "lz4",
++        "zstd",
+         "toybox",
+         "unpack_bootimg",
+         "deapexer",
+@@ -248,6 +249,7 @@
+         "brotli",
+         "bsdiff",
+         "lz4",
++        "zstd",
+         "mkbootfs",
+         "signapk",
+         "toybox",
+@@ -306,6 +308,7 @@
+         "bsdiff",
+         "deapexer",
+         "lz4",
++        "zstd",
+         "mkbootfs",
+         "signapk",
+         "toybox",
