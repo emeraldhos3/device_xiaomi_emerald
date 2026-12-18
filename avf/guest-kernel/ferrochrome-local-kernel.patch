@@ -1,0 +1,142 @@
+diff --git a/build/debian/build.sh b/build/debian/build.sh
+--- a/build/debian/build.sh
++++ b/build/debian/build.sh
+@@ -30,6 +30,9 @@
+ 
+ # Command-line argument flags
+ KERNEL_BUILD_ID_ARGS=""
++KERNEL_DIST_DIR=""
++KERNEL_DIST_ARGS=""
++KERNEL_DIST_MOUNT=()
+ SAVE_WORKDIR_ARGS=""
+ POST_BUILD_SHELL="|| bash"
+ CUSTOM_WORKDIR_MOUNT=""
+@@ -52,6 +55,7 @@
+   echo "-a TARGET_ARCH        Architecture of the image [default: $TARGET_ARCH]"
+   echo "-b DEBIAN_BUILD_ID    Set build id of the debian image"
+   echo "-k KERNEL_ID          Build ID for kernel [default: last known good]"
++  echo "-K KERNEL_DIST_DIR    Use locally built kernel and matching initramfs artifacts"
+   echo "-h                    Print usage and this help message and exit."
+   echo "-i DOCKER_BASE_IMAGE  Specify the builder's base image [default: $DOCKER_BASE_IMAGE]"
+   echo "-s                    Leave a shell open if able [default: only if the build fails]"
+@@ -64,11 +68,12 @@
+ 
+ # Parse command line options
+ parse_options() {
+-  while getopts "a:b:k:hi:st:wW:" option; do
++  while getopts "a:b:k:K:hi:st:wW:" option; do
+     case ${option} in
+       a) TARGET_ARCH="$OPTARG" ;;
+       b) DEBIAN_BUILD_ID="$OPTARG" ;;
+       k) KERNEL_BUILD_ID_ARGS="-k ${OPTARG}" ;;
++      K) KERNEL_DIST_DIR="$(realpath -e -- "$OPTARG")" || error "Invalid kernel dist directory" ;;
+       h) show_help ; exit ;;
+       i) DOCKER_BASE_IMAGE="$OPTARG" ;;
+       s) POST_BUILD_SHELL="; bash" ;;
+@@ -83,6 +88,13 @@
+   done
+ 
+   [[ "$TARGET_ARCH" != "aarch64" && "$TARGET_ARCH" != "x86_64" ]] && error "Invalid architecture: $TARGET_ARCH"
++
++  if [[ -n "$KERNEL_DIST_DIR" ]]; then
++    [[ -d "$KERNEL_DIST_DIR" ]] || error "Invalid kernel dist directory: $KERNEL_DIST_DIR"
++    [[ -z "$KERNEL_BUILD_ID_ARGS" ]] || error "-k and -K are mutually exclusive"
++    KERNEL_DIST_MOUNT=(-v "$KERNEL_DIST_DIR:/mnt/ferrochrome-kernel-dist:ro")
++    KERNEL_DIST_ARGS="-K /mnt/ferrochrome-kernel-dist"
++  fi
+ 
+   DOCKER_INTERACTIVE_FLAGS=""
+   if [[ -t 0 ]]; then
+@@ -118,6 +130,7 @@
+ 
+   docker run --privileged --init $DOCKER_INTERACTIVE_FLAGS \
+     $CUSTOM_WORKDIR_MOUNT \
++    "${KERNEL_DIST_MOUNT[@]}" \
+     -v /dev:/dev \
+     -v "$REPO_ROOT_DIR:/root/Virtualization" \
+     -v "$HOME/.cargo/registry:/root/.cargo/registry" \
+@@ -132,7 +145,7 @@
+                   $SAVE_WORKDIR_ARGS \
+                   $INTERNAL_WORKDIR_ARGS \
+                   -b \"$DEBIAN_BUILD_ID\" \
+-                  $KERNEL_BUILD_ID_ARGS 2>&1 \
++                  $KERNEL_BUILD_ID_ARGS $KERNEL_DIST_ARGS 2>&1 \
+              $POST_BUILD_SHELL"
+ }
+ 
+diff --git a/build/debian/build_internal.sh b/build/debian/build_internal.sh
+--- a/build/debian/build_internal.sh
++++ b/build/debian/build_internal.sh
+@@ -28,6 +28,7 @@
+ TARGET_ARCH="$(uname -m)"
+ DEBIAN_BUILD_ID="eng-1000000-$(date --utc +'%a %b %d %H:%M:%S %Z %Y')"
+ KERNEL_BUILD_ID=""
++KERNEL_DIST_DIR=""
+ SAVE_WORKDIR=0
+ MAY_SKIP_BUILD=0
+ 
+@@ -59,6 +60,7 @@
+   echo "-a ARCH       Architecture of the image [default: $TARGET_ARCH]"
+   echo "-b BUILD_ID   Set build id of the debian image"
+   echo "-k KERNEL_ID  Build ID for kernel [default: latest from CI]"
++  echo "-K DIST_DIR   Use locally built kernel and matching initramfs artifacts"
+   echo "-w            Save temp work directory [for debugging]"
+   echo "-W WORK_DIR   Specify work dir instead of temporarily creating one."
+ }
+@@ -67,11 +69,12 @@
+ 
+ # Parse command line options and set architecture-specific variables
+ parse_options() {
+-  while getopts "a:b:k:hwW:" option; do
++  while getopts "a:b:k:K:hwW:" option; do
+     case ${option} in
+       a) TARGET_ARCH="$OPTARG" ;;
+       b) DEBIAN_BUILD_ID="$OPTARG" ;;
+       k) KERNEL_BUILD_ID="$OPTARG" ;;
++      K) KERNEL_DIST_DIR="$(realpath -e -- "$OPTARG")" || error "Invalid kernel dist directory" ;;
+       h) show_help ; exit ;;
+       w) SAVE_WORKDIR=1 ;;
+       W)
+@@ -89,6 +92,12 @@
+     *) error "Invalid architecture: $TARGET_ARCH" ;;
+   esac
+ 
++  if [[ -n "$KERNEL_DIST_DIR" ]]; then
++    [[ -z "$KERNEL_BUILD_ID" ]] || error "-k and -K are mutually exclusive"
++    [[ -s "$KERNEL_DIST_DIR/$VMLINUZ_NAME" ]] || error "Missing $VMLINUZ_NAME in kernel dist directory"
++    [[ -s "$KERNEL_DIST_DIR/initramfs.img" ]] || error "Missing initramfs.img in kernel dist directory"
++  fi
++
+   # Use optional positional argument as output filename
+   if [[ "${*:$OPTIND:1}" ]]; then
+     FINAL_OUTPUT_FILE="${*:$OPTIND:1}"
+@@ -214,15 +223,20 @@
+   local root_uuid=$(sfdisk --part-uuid "${RAW_DISK_IMG}" 1)
+   sed -i "s/{root_part_guid}/${root_uuid}/g" vm_config.json
+ 
+-  # Fetch the latest Android Common Kernel from CI if not specified
+-  if [[ -z "${KERNEL_BUILD_ID}" ]]; then
+-    KERNEL_BUILD_ID=$(curl -s https://ci.android.com/builds/branches/aosp_kernel-common-android16-6.12/status.json | \
+-      jq -r '.targets[] | select(.name == "kernel_server_'${TARGET_ARCH}'") | .last_known_good_build')
+-  fi
+-
+-  local kernel_url="https://androidbuildinternal.googleapis.com/android/internal/build/v3/builds/${KERNEL_BUILD_ID}/kernel_server_${TARGET_ARCH}/attempts/latest/artifacts"
+-  wget -q -O vmlinuz "${kernel_url}/${VMLINUZ_NAME}/url"
+-  wget -q -O initrd.img "${kernel_url}/initramfs.img/url"
++  if [[ -n "$KERNEL_DIST_DIR" ]]; then
++    cp -- "$KERNEL_DIST_DIR/$VMLINUZ_NAME" vmlinuz
++    cp -- "$KERNEL_DIST_DIR/initramfs.img" initrd.img
++  else
++    # Fetch the latest Android Common Kernel from CI if not specified
++    if [[ -z "${KERNEL_BUILD_ID}" ]]; then
++      KERNEL_BUILD_ID=$(curl -s https://ci.android.com/builds/branches/aosp_kernel-common-android16-6.12/status.json | \
++        jq -r '.targets[] | select(.name == "kernel_server_'${TARGET_ARCH}'") | .last_known_good_build')
++    fi
++
++    local kernel_url="https://androidbuildinternal.googleapis.com/android/internal/build/v3/builds/${KERNEL_BUILD_ID}/kernel_server_${TARGET_ARCH}/attempts/latest/artifacts"
++    wget -q -O vmlinuz "${kernel_url}/${VMLINUZ_NAME}/url"
++    wget -q -O initrd.img "${kernel_url}/initramfs.img/url"
++  fi
+ 
+   local bundle_contents=(build_id "${ROOT_PART_FILE##*/}" vm_config.json vmlinuz initrd.img)
+   popd > /dev/null

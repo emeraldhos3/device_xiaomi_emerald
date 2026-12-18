@@ -22,6 +22,11 @@
   "vendor/bin/mi_thermald": {
     "mi_thermald_screen_state": true
   },
+  "vendor/etc/init/vendor.mediatek.hardware.mtkpower@1.0-init.rc": {
+    "regex_replace": {
+      "(?m)^(    chmod )0660( /sys/devices/system/cpu/cpu[0-7]/online)$": "\\g<1>0664\\g<2>"
+    }
+  },
   "vendor/etc/init.insmod.mt6789.cfg": {
     "regex_replace": {
       "(?m)^modprobe\\|\\*\\n(?!insmod\\|/vendor/lib/modules-extra/emerald_torch\\.ko\\n)": "modprobe|*\ninsmod|/vendor/lib/modules-extra/emerald_torch.ko\n"
