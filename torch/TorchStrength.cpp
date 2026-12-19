@@ -58,9 +58,9 @@ static bool vendorAbiMatches() {
           auto *check = static_cast<Check *>(arg);
           if (reinterpret_cast<const void *>(image->dlpi_addr) != check->base)
             return 0;
-          constexpr uint8_t expected[] = {0x8f, 0x32, 0x1f, 0xaa, 0x5f, 0x52,
-                                          0x8d, 0x46, 0x16, 0x1a, 0xb6, 0x7c,
-                                          0x8e, 0x0e, 0x39, 0xac};
+          constexpr uint8_t expected[] = {0x64, 0xb2, 0x8a, 0x14, 0xdc, 0x57,
+                                          0xb4, 0x0e, 0xf0, 0xdc, 0x07, 0x8c,
+                                          0xdc, 0xb0, 0xa5, 0xff};
           for (size_t i = 0; i < image->dlpi_phnum; i++) {
             const auto &ph = image->dlpi_phdr[i];
             if (ph.p_type != PT_NOTE)

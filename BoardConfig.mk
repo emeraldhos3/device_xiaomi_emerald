@@ -2,8 +2,8 @@
 # SPDX-FileCopyrightText: The LineageOS Project
 # SPDX-License-Identifier: Apache-2.0
 #
-# Vendor inputs: HyperOS 3 Global OS3.0.308.0.WNFMIXM, supplied by the private
-# vendor snapshot. Kernel/DTB and ramdisk modules match the existing kernel tree.
+# Vendor inputs: HyperOS 4 Global OS4.0.1.0.XFOMIXM (with non-n6r camera tuning
+# preserved from OS3.0.308.0.WNFMIXM), supplied by the private vendor snapshot.
 # Historical notes below describe the original 305 bring-up where explicitly stated.
 #
 
@@ -113,7 +113,7 @@ $(call soong_config_set,libinit,vendor_init_lib,//$(DEVICE_PATH):init_emerald)
 # shared by libdmabufheap, so both switch together; the device tree must not ship a stock libion.
 $(call soong_config_set_bool,libion,legacy_impl,true)
 
-# Kernel: certified GKI android16-6.12, KMI generation 5; see kernel README.
+# Kernel: certified GKI android16-6.12, KMI generation 6; see kernel README.
 BOARD_USES_GENERIC_KERNEL_IMAGE := true
 BOARD_KERNEL_IMAGE_NAME := Image.lz4
 TARGET_PREBUILT_KERNEL := $(KERNEL_PATH)/Image.lz4

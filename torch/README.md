@@ -44,8 +44,8 @@ The constructor's camera instance ID at offset 0x78 is only read after verifying
 the GNU Build ID of the library owning the original characteristics method:
 
 - Library: `vendor/lib64/mt6789/libmtkcam_hal_aidl_device.so`
-- GNU Build ID: `8f321faa5f528d46161ab67c8e0e39ac`
-- SHA256: `43797ff7ad254ae2dd64352b46311a88562ae80b1be91472b92ca993b0f55aa8`
+- GNU Build ID: `64b28a14dc57b40ef0dc078cdcb0a5ff`
+- SHA256: `deaccf98d0fea3369e8fff2ae9a3fddc37db7d4d188503bb6c3e95de107ec655`
 
 A different Build ID or missing/inaccessible kernel parameter leaves the original
 methods in control and does not advertise extra levels. A missing preload library
