@@ -9,8 +9,9 @@
          illumination surface + refresh rate vote) and sends onUiReady at once. On clean-1.1 that
          surface was created and destroyed on every touch. Same value as the old tree. -->
     <bool name="config_ignoreUdfpsVote">true</bool>
-    <!-- Default to 60 Hz for static/idle surfaces and clocks, while allowing up to 120 Hz peak. -->
-    <integer name="config_defaultRefreshRate">60</integer>
+    <!-- Keep default refresh rate uncapped (0) so DisplayModeDirector doesn't emit a
+         global PRIORITY_DEFAULT_RENDER_FRAME_RATE 60 Hz cap that overrides peak 120 Hz. -->
+    <integer name="config_defaultRefreshRate">0</integer>
     <integer name="config_defaultPeakRefreshRate">120</integer>
     <!-- Display geometry, values as the stock OS3.0.305.0 product overlay DevicesAndroidOverlay.apk (HyperOS ships
          them in product, which clean-1/clean-2 replace with our own). Without them LineageOS assumes no cutout and
