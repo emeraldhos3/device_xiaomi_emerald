@@ -11,6 +11,7 @@
 #include <cstdio>
 #include <limits>
 #include <thread>
+#include <tuple>
 using namespace aidl::android::hardware::vibrator;
 using namespace std::chrono_literals;
 struct Callback : BnVibratorCallback {
@@ -36,15 +37,48 @@ int main() {
     assert(hal);
     std::vector<CompositePrimitive> supported;
     assert(hal->getSupportedPrimitives(&supported).isOk());
-    assert(supported.size() == 4);
-    assert(std::find(supported.begin(), supported.end(), CompositePrimitive::LIGHT_TICK) != supported.end());
-    assert(std::find(supported.begin(), supported.end(), CompositePrimitive::SPIN) == supported.end());
+    assert(supported.size() == 9);
+    for (CompositePrimitive p : {CompositePrimitive::NOOP, CompositePrimitive::CLICK,
+                                 CompositePrimitive::THUD, CompositePrimitive::SPIN,
+                                 CompositePrimitive::QUICK_RISE, CompositePrimitive::SLOW_RISE,
+                                 CompositePrimitive::QUICK_FALL, CompositePrimitive::LIGHT_TICK,
+                                 CompositePrimitive::LOW_TICK}) {
+        assert(std::find(supported.begin(), supported.end(), p) != supported.end());
+        int32_t dur = -1;
+        assert(hal->getPrimitiveDuration(p, &dur).isOk());
+        std::printf("primitive %d duration=%dms\n", static_cast<int>(p), dur);
+    }
     assert(hal->on(0, nullptr).getExceptionCode() == EX_ILLEGAL_ARGUMENT);
     assert(hal->setAmplitude(std::numeric_limits<float>::quiet_NaN()).getExceptionCode() == EX_ILLEGAL_ARGUMENT);
     assert(hal->compose({primitive(CompositePrimitive::CLICK, -1)}, nullptr).getExceptionCode() == EX_ILLEGAL_ARGUMENT);
     assert(hal->compose({primitive(CompositePrimitive::CLICK, std::numeric_limits<float>::infinity())}, nullptr).getExceptionCode() == EX_ILLEGAL_ARGUMENT);
-    assert(hal->compose({primitive(CompositePrimitive::SPIN, 1)}, nullptr).getExceptionCode() == EX_UNSUPPORTED_OPERATION);
-    std::puts("PASS capability reporting and invalid/unsupported requests");
+    std::puts("PASS capability reporting (9 primitives) and invalid requests");
+    for (auto [name, p, scale] : std::initializer_list<std::tuple<const char*, CompositePrimitive, float>>{
+            {"THUD", CompositePrimitive::THUD, 0.8f},
+            {"SPIN", CompositePrimitive::SPIN, 0.8f},
+            {"QUICK_RISE", CompositePrimitive::QUICK_RISE, 0.8f},
+            {"SLOW_RISE", CompositePrimitive::SLOW_RISE, 0.8f},
+            {"QUICK_FALL", CompositePrimitive::QUICK_FALL, 0.8f},
+            {"QUICK_RISE_ZERO", CompositePrimitive::QUICK_RISE, 0.0f}}) {
+        auto cb = ndk::SharedRefBase::make<Callback>();
+        auto start = std::chrono::steady_clock::now();
+        assert(hal->compose({primitive(p, scale)}, cb).isOk());
+        for (int i = 0; i < 200 && cb->count.load() == 0; ++i) std::this_thread::sleep_for(5ms);
+        assert(cb->count.load() == 1);
+        std::printf("PASS %s scale %.2f callback %lldms\n", name, scale,
+            static_cast<long long>(std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now()-start).count()));
+        std::this_thread::sleep_for(50ms);
+    }
+    // Cancel mid-SLOW_RISE
+    {
+        auto cb = ndk::SharedRefBase::make<Callback>();
+        assert(hal->compose({primitive(CompositePrimitive::SLOW_RISE, 0.8f)}, cb).isOk());
+        std::this_thread::sleep_for(80ms);
+        assert(hal->off().isOk());
+        std::this_thread::sleep_for(500ms);
+        assert(cb->count.load() == 0);
+        std::puts("PASS mid-SLOW_RISE cancellation (no stale callback)");
+    }
     for (float scale : {0.0f, 0.05f, 0.20f, 0.62f, 1.0f}) {
         auto cb = ndk::SharedRefBase::make<Callback>();
         auto start = std::chrono::steady_clock::now();

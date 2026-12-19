@@ -47,28 +47,67 @@ constexpr char kSequencePath[] = "/sys/bus/i2c/devices/6-005a/seq";
 constexpr char kLoopPath[] = "/sys/bus/i2c/devices/6-005a/loop";
 constexpr char kBrightnessPath[] = "/sys/bus/i2c/devices/6-005a/leds/awinic_vibrator/brightness";
 
+enum class Envelope {
+    NONE,
+    SPIN,
+    QUICK_RISE,
+    SLOW_RISE,
+    QUICK_FALL,
+};
+
 struct Pulse {
     int16_t waveId;
     int32_t durationMs;
     float amplitude;
+    Envelope envelope = Envelope::NONE;
 };
 
-// Use original RAM waves 1 (click), 8 (light tick), and 9 (low tick).
+// Use original RAM waves 1 (click), 7 (thud), 8 (light tick), and 9 (low tick).
 // Their waveforms include the original drive/braking shape. LED brightness
 // starts them synchronously and restores the driver's saved F0 trim, while
-// gain_store accepts the complete 0..128 amplitude range. FF_PERIODIC would
-// remap IDs, queue playback, and floor all small scales to 30/128.
+// gain_store accepts the complete 0..128 amplitude range.
+// Continuous primitives (SPIN/QUICK_RISE/SLOW_RISE/QUICK_FALL) modulate gain
+// over the original looping wave 11 with cancellable envelope steps.
 // Every profile uses the full nominal gain at scale=1. Distinctions come from
-// the stock waveform, not hidden per-effect attenuation. Android's requested
-// scale/strength (including user intensity settings) is the only attenuation.
-// Sweeps (SPIN/RISE/FALL/THUD) are not aliases for these short transients.
+// the stock waveform/envelope, not hidden per-effect attenuation.
 std::optional<Pulse> primitivePulse(CompositePrimitive primitive) {
     switch (primitive) {
-        case CompositePrimitive::NOOP:       return Pulse{0, 0, 0.0f};
-        case CompositePrimitive::CLICK:      return Pulse{1, 20, 1.0f};
-        case CompositePrimitive::LIGHT_TICK: return Pulse{8, 15, 1.0f};
-        case CompositePrimitive::LOW_TICK:   return Pulse{9, 15, 1.0f};
+        case CompositePrimitive::NOOP:       return Pulse{0, 0, 0.0f, Envelope::NONE};
+        case CompositePrimitive::CLICK:      return Pulse{1, 20, 1.0f, Envelope::NONE};
+        case CompositePrimitive::THUD:       return Pulse{7, 30, 1.0f, Envelope::NONE};
+        case CompositePrimitive::SPIN:       return Pulse{11, 120, 1.0f, Envelope::SPIN};
+        case CompositePrimitive::QUICK_RISE: return Pulse{11, 150, 1.0f, Envelope::QUICK_RISE};
+        case CompositePrimitive::SLOW_RISE:  return Pulse{11, 500, 1.0f, Envelope::SLOW_RISE};
+        case CompositePrimitive::QUICK_FALL: return Pulse{11, 100, 1.0f, Envelope::QUICK_FALL};
+        case CompositePrimitive::LIGHT_TICK: return Pulse{8, 15, 1.0f, Envelope::NONE};
+        case CompositePrimitive::LOW_TICK:   return Pulse{9, 15, 1.0f, Envelope::NONE};
         default:                            return std::nullopt;
+    }
+}
+
+float envelopeFactor(Envelope envelope, float t) {
+    t = std::clamp(t, 0.0f, 1.0f);
+    switch (envelope) {
+        case Envelope::QUICK_RISE:
+            return 0.10f + 0.90f * (t * t);
+        case Envelope::SLOW_RISE:
+            return 0.05f + 0.95f * (t * t);
+        case Envelope::QUICK_FALL: {
+            const float r = 1.0f - t;
+            return std::max(0.05f, r * r);
+        }
+        case Envelope::SPIN:
+            return 0.55f + 0.45f * std::sin(2.0f * 3.14159265f * 3.0f * t);
+        case Envelope::NONE:
+        default:
+            return 1.0f;
+    }
+}
+
+int32_t envelopeStepMs(Envelope envelope) {
+    switch (envelope) {
+        case Envelope::SLOW_RISE: return 20;
+        default:                  return 10;
     }
 }
 
@@ -197,7 +236,10 @@ class EmeraldVibrator : public BnVibrator {
     }
     ndk::ScopedAStatus getSupportedPrimitives(std::vector<CompositePrimitive>* result) override {
         *result = {CompositePrimitive::NOOP, CompositePrimitive::CLICK,
-                   CompositePrimitive::LIGHT_TICK, CompositePrimitive::LOW_TICK};
+                   CompositePrimitive::THUD, CompositePrimitive::SPIN,
+                   CompositePrimitive::QUICK_RISE, CompositePrimitive::SLOW_RISE,
+                   CompositePrimitive::QUICK_FALL, CompositePrimitive::LIGHT_TICK,
+                   CompositePrimitive::LOW_TICK};
         return ndk::ScopedAStatus::ok();
     }
     ndk::ScopedAStatus getPrimitiveDuration(CompositePrimitive primitive, int32_t* result) override {
@@ -370,6 +412,16 @@ class EmeraldVibrator : public BnVibrator {
         mCondition.notify_all();
     }
 
+    bool setGainOnlyLocked(float amplitude) {
+        const int gain = emerald::haptics::compensatedGain(amplitude, mBatteryMv.load());
+        if (!writeValue(kGainPath, gain)) {
+            ALOGE("gain_store(%d) failed: %s", gain, std::strerror(errno));
+            return false;
+        }
+        mLastGain = gain;
+        return true;
+    }
+
     bool playPulseLocked(const Pulse& pulse, int32_t* durationMs) {
         *durationMs = pulse.durationMs;
         stopLocked();
@@ -384,6 +436,44 @@ class EmeraldVibrator : public BnVibrator {
         ALOGI("RAM wave=%d scale=%.4f compensatedGain=%d duration=%dms", pulse.waveId,
               pulse.amplitude, mLastGain, *durationMs);
 #endif
+        return true;
+    }
+
+    bool playEnvelopeLocked(const Pulse& pulse, std::unique_lock<std::mutex>& lock,
+                            uint64_t generation, bool* ok) {
+        *ok = true;
+        stopLocked();
+        if (pulse.waveId == 0 || emerald::haptics::hardwareGain(pulse.amplitude) == 0) {
+            return waitLocked(lock, pulse.durationMs, generation);
+        }
+        const float initialAmp = pulse.amplitude * envelopeFactor(pulse.envelope, 0.0f);
+        if (!writeText(kSequencePath, "0 b") || !writeText(kSequencePath, "1 0") ||
+            !writeText(kLoopPath, "0 f") || !setGainLocked(initialAmp) ||
+            !writeValue(kBrightnessPath, 1)) {
+            *ok = false;
+            return false;
+        }
+        mRamActive = true;
+#ifdef EMERALD_HAPTICS_DEBUG
+        ALOGI("RAM envelope=%d scale=%.4f initialGain=%d duration=%dms",
+              static_cast<int>(pulse.envelope), pulse.amplitude, mLastGain, pulse.durationMs);
+#endif
+        const int32_t stepMs = envelopeStepMs(pulse.envelope);
+        int32_t elapsed = 0;
+        while (elapsed < pulse.durationMs) {
+            const int32_t waitMs = std::min(stepMs, pulse.durationMs - elapsed);
+            if (!waitLocked(lock, waitMs, generation)) return false;
+            elapsed += waitMs;
+            if (elapsed < pulse.durationMs) {
+                const float t = static_cast<float>(elapsed) / static_cast<float>(pulse.durationMs);
+                const float amp = pulse.amplitude * envelopeFactor(pulse.envelope, t);
+                if (!setGainOnlyLocked(amp)) {
+                    *ok = false;
+                    return false;
+                }
+            }
+        }
+        if (mGeneration == generation) stopLocked();
         return true;
     }
 
@@ -420,6 +510,15 @@ class EmeraldVibrator : public BnVibrator {
             } else {
                 for (auto& step : work.steps) {
                     if (!waitLocked(lock, step.delayMs, generation)) { complete = false; break; }
+                    if (!step.started && step.pulse.envelope != Envelope::NONE) {
+                        bool ok = true;
+                        if (!playEnvelopeLocked(step.pulse, lock, generation, &ok)) {
+                            if (!ok) ALOGE("Envelope playback failed");
+                            complete = false;
+                            break;
+                        }
+                        continue;
+                    }
                     if (!step.started && !playPulseLocked(step.pulse, &step.durationMs)) {
                         ALOGE("Composition playback failed");
                         complete = false;
