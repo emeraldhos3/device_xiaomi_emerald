@@ -1,7 +1,8 @@
 # Xiaomi emerald / Evolution-X cnb
 
-Device tree for an unofficial Evolution-X Android 17 port, using the HyperOS 3
-OS3.0.308.0.WNFMIXM vendor snapshot.
+Device tree for an unofficial Evolution-X Android 17 port, using the HyperOS 4
+OS4.0.1.0.XFOMIXM vendor snapshot (`hyperos-4.0.1`, with non-`n6r` camera tuning
+preserved from `OS3.0.308.0.WNFMIXM`) and ACK `android16-6` GKI (`6.12.69`).
 
 - [Server source setup and build instructions](EVOX-CNB.md)
 - [Combined local manifest](manifests/emerald-cnb.xml)
