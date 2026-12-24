@@ -10,7 +10,7 @@
     <linkfile src="vendor-platform-deps" dest="vendor/xiaomi/emerald-platform-deps" />
   </project>
   <project name="kernel_xiaomi_emerald" path="device/xiaomi/emerald-kernel"
-           remote="emeraldhos3-public" revision="b86e402467719c1ffad9c287fc8cd9b9c7400f01"
+           remote="emeraldhos3-public" revision="c63a04885cca1a3cac3117b502a3cc8d45c57ced"
            clone-depth="1" />
   <project name="vendor_xiaomi_emerald" path="vendor/xiaomi/emerald"
            remote="emeraldhos3-private" revision="04934049162eb016bf22b54dad56dc794cbb615a"
