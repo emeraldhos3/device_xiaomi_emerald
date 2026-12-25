@@ -420,6 +420,22 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES += \
     emerald_tuning.rc
 
+# mmd (Android memory management daemon) zram setup.
+# Primary LZ4 with ZSTD recompression in RAM (zero flash wear) and a capped
+# 1 GiB writeback backing device safe for 8/128 GB UFS devices.
+# Requires vendor/etc/init/hw/init.mt6789.rc not to run swapon_all first.
+PRODUCT_SYSTEM_PROPERTIES += \
+    mmd.zram.enabled=true \
+    mmd.zram.size=55% \
+    mmd.zram.comp_algorithm=lz4 \
+    mmd.zram.recompression.enabled=true \
+    mmd.zram.recompression.algorithm=zstd \
+    mmd.zram.writeback.enabled=true \
+    mmd.zram.writeback.device_size=1073741824 \
+    mmd.zram.writeback.limit.enabled=true \
+    mmd.zram.writeback.min_free_space_mib=5120 \
+    mmd.zram.writeback.max_bytes_per_day=1073741824
+
 # Platform
 TARGET_BOARD_PLATFORM := mt6789
 
