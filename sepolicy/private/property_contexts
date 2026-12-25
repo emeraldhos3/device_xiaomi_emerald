@@ -7,3 +7,7 @@ sys.emerald.dt2w                        u:object_r:emerald_dt2w_prop:s0 exact bo
 
 # Stock light HAL 12-bit backlight path (property.te)
 ro.miui.ui.version.code                 u:object_r:emerald_backlight_prop:s0 exact int
+
+# Marketname labels so vendor_init can read them (init.mt6789.usb.rc USB gadget iProduct)
+ro.product.marketname                   u:object_r:build_prop:s0 exact string
+ro.product.vendor.marketname            u:object_r:build_vendor_prop:s0 exact string

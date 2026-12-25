@@ -13,7 +13,7 @@
            remote="emeraldhos3-public" revision="c63a04885cca1a3cac3117b502a3cc8d45c57ced"
            clone-depth="1" />
   <project name="vendor_xiaomi_emerald" path="vendor/xiaomi/emerald"
-           remote="emeraldhos3-private" revision="04934049162eb016bf22b54dad56dc794cbb615a"
+           remote="emeraldhos3-private" revision="b816a86cbe2af53d403af322dc1d1a6c230a1296"
            clone-depth="1" />
 
   <!-- These two device-specific shared projects are absent from EvoX's base manifest. -->
