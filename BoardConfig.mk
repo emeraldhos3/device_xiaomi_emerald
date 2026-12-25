@@ -223,6 +223,10 @@ include device/mediatek/sepolicy_vndr/SEPolicy.mk
 # policy (hal_*_default_exec), hence BOARD_VENDOR_SEPOLICY_DIRS and not the system_ext private dir.
 BOARD_VENDOR_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/vendor
 
+ifeq ($(TARGET_ENABLE_XIAOMI_CAMERA_68),true)
+-include vendor/xiaomi/emerald-camera/camera-port-6.8-board.mk
+endif
+
 # Compat map of the system_ext public types for the stock vendor's 202504 policy (see the file)
 SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/private
 

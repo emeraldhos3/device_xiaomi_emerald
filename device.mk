@@ -451,6 +451,13 @@ PRODUCT_SOONG_NAMESPACES += \
     hardware/google/interfaces \
     hardware/google/pixel/pixelstats
 
+# Pluggable Xiaomi Camera 6.8.002090.2 port (set to false to disable completely).
+# Kept before emerald-vendor.mk so EIS overrides win via PRODUCT_COPY_FILES ordering.
+TARGET_ENABLE_XIAOMI_CAMERA_68 ?= true
+ifeq ($(TARGET_ENABLE_XIAOMI_CAMERA_68),true)
+$(call inherit-product-if-exists, vendor/xiaomi/emerald-camera/camera-port-6.8.mk)
+endif
+
 # Inherit the proprietary files
 $(call inherit-product, vendor/xiaomi/emerald/emerald-vendor.mk)
 
