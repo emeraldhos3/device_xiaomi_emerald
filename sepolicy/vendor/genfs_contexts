@@ -97,6 +97,11 @@ genfscon sysfs /devices/platform/soc/1101a000.i2c/i2c-6/6-005a/ram_vbat_comp   u
 genfscon sysfs /devices/platform/soc/1101a000.i2c/i2c-6/6-005a/seq             u:object_r:sysfs_vibrator:s0
 genfscon sysfs /devices/platform/soc/1101a000.i2c/i2c-6/6-005a/loop            u:object_r:sysfs_vibrator:s0
 genfscon sysfs /devices/platform/soc/1101a000.i2c/i2c-6/6-005a/leds/awinic_vibrator/brightness u:object_r:sysfs_vibrator:s0
+genfscon sysfs /devices/platform/soc/1101a000.i2c/i2c-6/6-0034/gain           u:object_r:sysfs_vibrator:s0
+genfscon sysfs /devices/platform/soc/1101a000.i2c/i2c-6/6-0034/vbat_mode      u:object_r:sysfs_vibrator:s0
+genfscon sysfs /devices/platform/soc/1101a000.i2c/i2c-6/6-0034/seq            u:object_r:sysfs_vibrator:s0
+genfscon sysfs /devices/platform/soc/1101a000.i2c/i2c-6/6-0034/loop           u:object_r:sysfs_vibrator:s0
+genfscon sysfs /devices/platform/soc/1101a000.i2c/i2c-6/6-0034/leds/foursemi_vibrator/brightness u:object_r:sysfs_vibrator:s0
 
 # NU6601 torch adapter, accessed by the camera HAL.
 genfscon sysfs /module/emerald_torch/parameters/current_ua u:object_r:sysfs_emerald_torch:s0

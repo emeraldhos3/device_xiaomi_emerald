@@ -1,9 +1,13 @@
 # Emerald haptics
 
-The HAL uses the original aw8622x RAM firmware: wave 1 for CLICK, wave 8 for
-LIGHT_TICK, wave 9 for LOW_TICK, and the original looping wave 11 for on().
-CLICK and HEAVY_CLICK differ in hold duration. DOUBLE_CLICK is explicitly
-composed from two clicks. Unimplemented chirps are reported as unsupported.
+The HAL supports both shipped haptic controllers by probing writable sysfs
+nodes at runtime: Awinic `aw8622x` (`6-005a`, `ram_vbat_comp`,
+`leds/awinic_vibrator/brightness`) and FourSemi `fs3001` (`6-0034`, `vbat_mode`,
+`leds/foursemi_vibrator/brightness`). Both use byte-identical RAM firmware: wave
+1 for CLICK, wave 8 for LIGHT_TICK, wave 9 for LOW_TICK, and the original
+looping wave 11 for on(). CLICK and HEAVY_CLICK differ in hold duration.
+DOUBLE_CLICK is explicitly composed from two clicks. Unimplemented chirps are
+reported as unsupported.
 
 Every waveform runs at full nominal drive when scale=1; there is no hidden
 per-effect gain multiplier. Android's primitive scale, EffectStrength and user
@@ -13,8 +17,10 @@ settings. The existing Settings overlay enables the system's intensity sliders.
 
 FF_PERIODIC is unsuitable on this stock driver: it remaps waveform IDs, queues
 playback and gain independently, and floors magnitude to 30/128. Synchronous
-LED RAM playback preserves arbitrary 0..128 gain, including weak scales. Logical nonzero amplitudes map monotonically into the
-stock actuator working range 30..128; zero remains exactly zero. This preserves
+LED RAM playback preserves arbitrary 0..128 gain, including weak scales.
+Logical nonzero amplitudes map monotonically into the stock actuator working
+range 30..128 using a perceptual sqrt curve so small/medium scales stay crisp
+and distinct; zero remains exactly zero. This preserves
 the original driver's minimum-drive threshold without flattening every weak
 request to one gain level.
 The original driver's brightness callback restores its saved F0 trim on play.

@@ -7,15 +7,17 @@
 
 namespace emerald::haptics {
 
-// aw8622x gain_store accepts the actual 0..128 hardware gain and applies the
-// stock battery compensation. The HAL uses synchronous LED RAM playback to
-// avoid FF's nonlinear gain encoding and asynchronous workers. The original
-// driver enforces a 30/128 minimum drive for nonzero RAM pulses. Preserve that
-// actuator threshold, but map the entire logical range above it instead of
-// collapsing all weak scales to the same level. Zero must stay exact silence.
+// Both aw8622x (6-005a) and fs3001 (6-0034) gain_store endpoints accept the
+// 0..128 hardware gain range (clamping higher inputs to 0x80) and enforce a
+// 30/128 minimum drive for nonzero RAM pulses. The HAL uses synchronous LED RAM
+// playback to avoid FF's nonlinear gain encoding and asynchronous workers.
+// Map positive logical scales onto 30..128 with a perceptual sqrt curve so
+// weak/medium scales (such as slider ticks) stay crisp and distinct without
+// saturating early; zero remains exact silence.
 inline int hardwareGain(float amplitude) {
     if (amplitude <= 0.0f) return 0;
-    return 30 + static_cast<int>(std::lround(std::clamp(amplitude, 0.0f, 1.0f) * 98));
+    const float clamped = std::clamp(amplitude, 0.0f, 1.0f);
+    return 30 + static_cast<int>(std::lround(std::sqrt(clamped) * 98.0f));
 }
 
 inline bool validScale(float scale) {

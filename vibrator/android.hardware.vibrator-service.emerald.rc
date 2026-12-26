@@ -11,6 +11,16 @@ on fs
     chmod 0660 /sys/bus/i2c/devices/6-005a/loop
     chown system system /sys/bus/i2c/devices/6-005a/leds/awinic_vibrator/brightness
     chmod 0660 /sys/bus/i2c/devices/6-005a/leds/awinic_vibrator/brightness
+    chown system system /sys/bus/i2c/devices/6-0034/gain
+    chmod 0660 /sys/bus/i2c/devices/6-0034/gain
+    chown system system /sys/bus/i2c/devices/6-0034/vbat_mode
+    chmod 0660 /sys/bus/i2c/devices/6-0034/vbat_mode
+    chown system system /sys/bus/i2c/devices/6-0034/seq
+    chmod 0660 /sys/bus/i2c/devices/6-0034/seq
+    chown system system /sys/bus/i2c/devices/6-0034/loop
+    chmod 0660 /sys/bus/i2c/devices/6-0034/loop
+    chown system system /sys/bus/i2c/devices/6-0034/leds/foursemi_vibrator/brightness
+    chmod 0660 /sys/bus/i2c/devices/6-0034/leds/foursemi_vibrator/brightness
 
 service vendor.vibrator-emerald /vendor/bin/hw/android.hardware.vibrator-service.emerald
     class hal
