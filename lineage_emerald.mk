@@ -31,8 +31,8 @@ $(call inherit-product, device/xiaomi/emerald/device.mk)
 # Inherit Evolution-X configuration (its manifest maps vendor_evolution here).
 $(call inherit-product, vendor/lineage/config/common_full_phone.mk)
 
-# Identity from the stock 308 props: ro.product.vendor.*, *_for_attestation, the odm
-# ro.vendor.build.fingerprint (also the stock OTA post-build) and ro.build.description.
+# Identity from the stock OS4.0.1.0.XFOMIXM props: ro.product.vendor.*, *_for_attestation, the
+# odm ro.vendor.build.fingerprint and ro.build.description.
 # These are the defaults (Redmi Note 13 Pro); libinit/init_emerald.cpp overrides brand, model,
 # marketname, name and fingerprint at boot by hardware SKU (glb / glb_p POCO M6 Pro / glb_r).
 PRODUCT_NAME := lineage_emerald
@@ -45,8 +45,8 @@ PRODUCT_SYSTEM_NAME := emerald_global
 PRODUCT_SYSTEM_DEVICE := emerald
 
 PRODUCT_BUILD_PROP_OVERRIDES += \
-    BuildDesc="missi-user 16 BP2A.250605.031.A3 OS3.0.308.0.WNFMIXM release-keys" \
-    BuildFingerprint=Redmi/miodm_emerald/emerald:16/BP2A.250605.031.A3/OS3.0.308.0.WNFMIXM:user/release-keys \
+    BuildDesc="missi-user 17 CP2A.260605.016 OS4.0.1.0.XFOMIXM release-keys" \
+    BuildFingerprint=Redmi/miodm_emerald/emerald:16/BP2A.250605.031.A3/OS4.0.1.0.XFOMIXM:user/release-keys \
     DeviceName=$(PRODUCT_SYSTEM_DEVICE) \
     DeviceProduct=$(PRODUCT_SYSTEM_NAME)
 

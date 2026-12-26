@@ -1,5 +1,5 @@
 #
-# Свойства vendor-раздела: стоковый OS3.0.308.0.WNFMIXM vendor/build.prop, где каждое присвоение
+# Свойства vendor-раздела: стоковый OS4.0.1.0.XFOMIXM vendor/build.prop, где каждое присвоение
 # записано как key?=value — «поставить, если платформа не задала». Платформа генерирует в build.prop
 # этого раздела identity, ro.board.*, dalvik.vm.isa.* и всё из PRODUCT_*_PROPERTIES, и её значение
 # должно выигрывать: post_process_props отвергает один ключ с двумя РАЗНЫМИ значениями (одинаковые

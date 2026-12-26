@@ -5,7 +5,7 @@
 
 // Product identity by hardware SKU, like the stock vendor does for its own partition (vendor
 // build.prop: import /vendor/build_${ro.boot.product.hardware.sku}.prop). The values are the stock
-// HyperOS 3 OS3.0.308.0.WNFMIXM build_glb*.prop ones. Helpers from LineageOS
+// HyperOS 4 OS4.0.1.0.XFOMIXM build_glb*.prop ones. Helpers from LineageOS
 // android_device_xiaomi_rosemary / sm8250-common libinit (libinit_utils, set_variant_props).
 
 #include <string>
