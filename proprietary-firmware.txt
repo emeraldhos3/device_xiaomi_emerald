@@ -1,8 +1,10 @@
 # Firmware from stock OS3.0.308.0.WNFMIXM (the set the stock flash_all.sh flashes to both slots,
-# without vbmeta*, dtbo, boot, vendor_boot, logo and super). preloader_raw.img = preloader_emerald.bin.
+# without vbmeta*, dtbo, boot, vendor_boot and super). preloader_raw.img = preloader_emerald.bin;
+# logo.img = logo.bin.
 dpm.img;AB
 gz.img;AB
 lk.img;AB
+logo.img;AB
 mcupm.img;AB
 md1img.img;AB
 pi_img.img;AB
