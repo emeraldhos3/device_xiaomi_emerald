@@ -16,7 +16,12 @@ import android.hardware.SensorManager;
 import android.hardware.display.AmbientDisplayConfiguration;
 import android.os.Handler;
 import android.os.PowerManager;
+import android.os.SystemClock;
 import android.os.UserHandle;
+import android.os.VibrationAttributes;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
+import android.provider.Settings;
 import android.util.Log;
 
 /**
@@ -36,19 +41,27 @@ class ScreenOffPulse implements SensorEventListener {
     private static final String PICKUP_SENSOR = "xiaomi pick up sensor";
     private static final String PULSE_ACTION = "com.android.systemui.doze.pulse";
     private static final String SYSTEMUI = "com.android.systemui";
+    private static final String SETTING_PICKUP_AMBIENT = "doze_pick_up_gesture_ambient";
+    private static final String SETTING_PICKUP_VIBRATE = "doze_pick_up_gesture_vibrate";
+    private static final long DEBOUNCE_MS = 500L;
 
     private final Context mContext;
     private final Handler mHandler;
     private final SensorManager mSensorManager;
     private final AmbientDisplayConfiguration mAmbientConfig;
+    private final PowerManager mPowerManager;
+    private final Vibrator mVibrator;
     private final Sensor mPickupSensor;
     private boolean mListening;
+    private long mLastTriggerMs;
 
     ScreenOffPulse(Context context, Handler handler) {
         mContext = context;
         mHandler = handler;
         mSensorManager = context.getSystemService(SensorManager.class);
         mAmbientConfig = new AmbientDisplayConfiguration(context);
+        mPowerManager = context.getSystemService(PowerManager.class);
+        mVibrator = context.getSystemService(Vibrator.class);
         mPickupSensor = findSensor(PICKUP_SENSOR);
     }
 
@@ -71,7 +84,7 @@ class ScreenOffPulse implements SensorEventListener {
                 setListening(Intent.ACTION_SCREEN_OFF.equals(intent.getAction()));
             }
         }, filter, null, mHandler, Context.RECEIVER_NOT_EXPORTED);
-        setListening(!mContext.getSystemService(PowerManager.class).isInteractive());
+        setListening(mPowerManager != null && !mPowerManager.isInteractive());
     }
 
     private Sensor findSensor(String type) {
@@ -106,8 +119,38 @@ class ScreenOffPulse implements SensorEventListener {
 
     @Override
     public void onSensorChanged(SensorEvent event) {
-        if (event.values.length > 0 && event.values[0] != 0) {
-            requestPulse(mContext, UserHandle.of(UserHandle.myUserId()));
+        if (event.values.length == 0 || event.values[0] != 1.0f) {
+            return;
+        }
+        if (mPowerManager == null || mPowerManager.isInteractive()) {
+            return;
+        }
+        final long now = SystemClock.uptimeMillis();
+        if (now - mLastTriggerMs < DEBOUNCE_MS) {
+            return;
+        }
+        mLastTriggerMs = now;
+
+        final int userId = UserHandle.myUserId();
+        final boolean vibrate = Settings.Secure.getIntForUser(
+                mContext.getContentResolver(), SETTING_PICKUP_VIBRATE, 0, userId) != 0;
+        final boolean ambient = Settings.Secure.getIntForUser(
+                mContext.getContentResolver(), SETTING_PICKUP_AMBIENT, 1, userId) != 0;
+
+        if (vibrate && mVibrator != null && mVibrator.hasVibrator()) {
+            final VibrationEffect effect =
+                    mVibrator.areAllEffectsSupported(VibrationEffect.EFFECT_CLICK)
+                            == Vibrator.VIBRATION_EFFECT_SUPPORT_YES
+                    ? VibrationEffect.createPredefined(VibrationEffect.EFFECT_CLICK)
+                    : VibrationEffect.createWaveform(new long[]{0, 100}, -1);
+            mVibrator.vibrate(effect,
+                    VibrationAttributes.createForUsage(VibrationAttributes.USAGE_HARDWARE_FEEDBACK));
+        }
+        if (ambient) {
+            requestPulse(mContext, UserHandle.of(userId));
+        } else {
+            mPowerManager.wakeUp(now, PowerManager.WAKE_REASON_GESTURE,
+                    "org.lineageos.emerald.udfps:PICKUP");
         }
     }
 
