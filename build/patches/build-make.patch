@@ -10,8 +10,9 @@
  endif
  
  ifndef BUILDING_VENDOR_BOOT_IMAGE
-@@ -1653,8 +1655,21 @@
- endif
+@@ -1730,10 +1730,23 @@
+ 	@rm -rf $(dir $@)/microcode_tmp
+ 
  endif
  
 +# Some MTK bootloaders only pass vendor_boot to the kernel. Keep the generic
@@ -27,12 +28,13 @@
 +$(INTERNAL_VENDOR_RAMDISK_TARGET): PRIVATE_ADDITIONAL_DIR += $(TARGET_RAMDISK_OUT)
 +endif
 +
- $(INTERNAL_VENDOR_RAMDISK_TARGET): $(MKBOOTFS) $(INTERNAL_VENDOR_RAMDISK_FILES) | $(COMPRESSION_COMMAND_DEPS)
--	$(MKBOOTFS) -d $(TARGET_OUT) $(TARGET_VENDOR_RAMDISK_OUT) $(PRIVATE_ADDITIONAL_DIR) | $(COMPRESSION_COMMAND) > $@
-+	$(MKBOOTFS) $(if $(filter true,$(BOARD_MOVE_GENERIC_RAMDISK_TO_VENDOR_BOOT)),-n $(RAMDISK_NODE_LIST)) -d $(TARGET_OUT) $(TARGET_VENDOR_RAMDISK_OUT) $(PRIVATE_ADDITIONAL_DIR) | $(COMPRESSION_COMMAND) > $@
- 
- INSTALLED_VENDOR_RAMDISK_TARGET := $(PRODUCT_OUT)/vendor_ramdisk.img
- $(INSTALLED_VENDOR_RAMDISK_TARGET): $(INTERNAL_VENDOR_RAMDISK_TARGET)
+ $(INTERNAL_VENDOR_RAMDISK_TARGET): $(MKBOOTFS) $(INTERNAL_VENDOR_RAMDISK_FILES) $(if $(filter true,$(MICROCODE_UPDATE_ENABLED)),$(MICROCODE_GEN_CPIO)) | $(COMPRESSION_COMMAND_DEPS)
+-	$(MKBOOTFS) -d $(TARGET_OUT) $(TARGET_VENDOR_RAMDISK_OUT) $(PRIVATE_ADDITIONAL_DIR) | $(COMPRESSION_COMMAND) > $@.tmp
++	$(MKBOOTFS) $(if $(filter true,$(BOARD_MOVE_GENERIC_RAMDISK_TO_VENDOR_BOOT)),-n $(RAMDISK_NODE_LIST)) -d $(TARGET_OUT) $(TARGET_VENDOR_RAMDISK_OUT) $(PRIVATE_ADDITIONAL_DIR) | $(COMPRESSION_COMMAND) > $@.tmp
+ # To include microcode in the vendor boot we need to prepend the microcode cpio archive to the already compressed vendor ramdisk
+ ifeq ($(MICROCODE_UPDATE_ENABLED), true)
+ 	@echo "Building vendor ramdisk with prepended microcode for x86_64..."
+ 	cat $(MICROCODE_GEN_CPIO) $@.tmp > $@
 @@ -3036,6 +3051,9 @@
  
  # The debug vendor ramdisk combines vendor ramdisk and debug ramdisk.
