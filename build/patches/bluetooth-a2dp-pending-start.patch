@@ -1,19 +1,18 @@
 --- a/system/btif/src/btif_av.cc
 +++ b/system/btif/src/btif_av.cc
-@@ -2454,10 +2454,12 @@
-         std::promise<void> peer_ready_promise;
-         std::future<void> peer_ready_future = peer_ready_promise.get_future();
+@@ -2530,10 +2530,13 @@
+         std::promise<A2dpTransitionStatus> peer_ready_promise;
+         std::future<A2dpTransitionStatus> peer_ready_future = peer_ready_promise.get_future();
  
--        // The stream may not be restarted without an explicit request from the
--        // Bluetooth Audio HAL. Any start request that was pending before the
--        // reconfiguration is invalidated when the session is ended.
--        peer_.ClearFlags(BtifAvPeer::kFlagPendingStart);
-+        // Software encoding can reuse the existing HAL session across a codec
-+        // reconfiguration. Preserve its pending start so BTA_AvStart below can
-+        // complete the request and acknowledge the waiting Bluetooth Audio HAL.
-+        if (bluetooth::audio::a2dp::is_hal_offloading()) {
-+          peer_.ClearFlags(BtifAvPeer::kFlagPendingStart);
-+        }
+-        if (!com_android_bluetooth_flags_a2dp_defer_start_during_reconfig()) {
++        if (!com_android_bluetooth_flags_a2dp_defer_start_during_reconfig() &&
++            btif_a2dp_source_is_hal_offloading()) {
+           // The stream may not be restarted without an explicit request from the
+           // Bluetooth Audio HAL. Any start request that was pending before the
+-          // reconfiguration is invalidated when the session is ended.
++          // reconfiguration is invalidated when the session is ended. Software
++          // encoding can reuse the existing HAL session, so preserve its start
++          // request so BTA_AvStart below can complete it.
+           peer_.ClearFlags(BtifAvPeer::kFlagStarting);
+         }
  
-         btif_a2dp_source_start_session(peer_.PeerAddress(), std::move(peer_ready_promise));
-       }
