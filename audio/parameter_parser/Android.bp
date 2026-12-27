@@ -14,7 +14,7 @@ cc_binary {
     relative_install_path: "hw",
     init_rc: ["android.hardware.audio.parameter_parser.service.rc"],
     defaults: [
-        "latest_android_hardware_audio_core_ndk_shared",
+        "system_android_hardware_audio_core_ndk_shared",
     ],
     srcs: [
         "ParameterParser.cpp",
