@@ -16,10 +16,11 @@
 # stay above the first inherit-product, because base_vendor.mk comes in through it.
 TARGET_REQUIRES_HIDL_CAS_HAL := false
 
-# Evolution-X cnb uses lineage_* product names and vendor/lineage paths.
+# RisingOS-Revived uses lineage_* product names and vendor/lineage paths.
 # Set these before common configuration is inherited: it reads WITH_GMS early.
 WITH_GMS ?= true
-EVO_BUILD_TYPE := Unofficial
+RISING_BUILDTYPE := Unofficial
+RISING_MAINTAINER := emeraldhos3
 
 # Inherit from those products. Most specific first.
 $(call inherit-product, $(SRC_TARGET_DIR)/product/core_64_bit.mk)
@@ -50,4 +51,4 @@ PRODUCT_BUILD_PROP_OVERRIDES += \
     DeviceName=$(PRODUCT_SYSTEM_DEVICE) \
     DeviceProduct=$(PRODUCT_SYSTEM_NAME)
 
--include vendor/evolution-priv/keys/keys.mk
+-include vendor/lineage-priv/keys/keys.mk

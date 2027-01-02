@@ -408,12 +408,9 @@ PRODUCT_PRODUCT_PROPERTIES += \
     log.tag.hwcomposer=W \
     log.tag.libsensor-displayalgo=W
 
-# Point Evolution-X Updater (org.evolution.updater) at emeraldhos3/OTA
+# Point RisingOS Updater (com.rising.updater) at emeraldhos3/OTA
 PRODUCT_PACKAGES += \
     UpdaterResOverlayEmerald
-
-PRODUCT_SYSTEM_PROPERTIES += \
-    evolution.updater.uri=https://raw.githubusercontent.com/emeraldhos3/OTA/main/builds/{device}.json
 
 # No "Serial console" notification on userdebug: stop the console shell init.rc starts on debuggable
 # builds (emerald boots with console=ttynull, the shell is attached to nothing).

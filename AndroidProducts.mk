@@ -6,6 +6,6 @@
 PRODUCT_MAKEFILES := \
     $(LOCAL_DIR)/lineage_emerald.mk
 
-# Evolution-X cnb documents cp2a as its release configuration.
+# RisingOS-Revived seventeen-qpr2 targets cp4a.
 COMMON_LUNCH_CHOICES := \
-    lineage_emerald-cp2a-userdebug
+    lineage_emerald-cp4a-userdebug
