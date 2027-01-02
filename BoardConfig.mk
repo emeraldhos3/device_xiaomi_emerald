@@ -92,13 +92,14 @@ TARGET_SCREEN_DENSITY := 480
 # partition we ship today keeps Vulkan through its own build.prop (device.mk, RenderEngine note).
 TARGET_USES_VULKAN := true
 
-# Health: LineageOS charging control switches the charger input off and on (no bypass). The build
-# flags below are for hardware/lineage/interfaces/health/aidl/default, which device.mk now installs
-# (task B103); prebuilts/lineage-health stays only for the 2.23 line of patch-images.py.
-$(call soong_config_set,lineage_health,charging_control_charging_path,/sys/class/power_supply/battery/input_suspend)
-$(call soong_config_set,lineage_health,charging_control_charging_enabled,0)
-$(call soong_config_set,lineage_health,charging_control_charging_disabled,1)
-$(call soong_config_set_bool,lineage_health,charging_control_supports_bypass,false)
+# Health: LineageOS charging control uses true hardware bypass (battery/charge_enabled toggles
+# CHG_EN on nu6601/sc660x while keeping VBUS -> VSYS power path active). The build flags below are
+# for hardware/lineage/interfaces/health/aidl/default, which device.mk now installs (task B103);
+# prebuilts/lineage-health stays only for the 2.23 line of patch-images.py.
+$(call soong_config_set,lineage_health,charging_control_charging_path,/sys/class/power_supply/battery/charge_enabled)
+$(call soong_config_set,lineage_health,charging_control_charging_enabled,1)
+$(call soong_config_set,lineage_health,charging_control_charging_disabled,0)
+$(call soong_config_set_bool,lineage_health,charging_control_supports_bypass,true)
 
 # Init: product identity (brand / model / marketname / fingerprint) by hardware SKU, as the stock
 # vendor picks build_${ro.boot.product.hardware.sku}.prop for its own partition (libinit/)

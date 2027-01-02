@@ -1,5 +1,5 @@
 # vendor.lineage.health-service.default (LineageOS charging control, task B103). The service
-# toggles the charger input of the MTK charger: /sys/class/power_supply/battery/input_suspend,
+# toggles battery charging (hardware bypass) on the charger: /sys/class/power_supply/battery/charge_enabled,
 # which our genfs_contexts labels sysfs_power_supply (soc:hq_chg_manager/power_supply/battery).
 # The HAL reads the node (getChargingEnabled) and writes 0/1 (setChargingEnabled). The upstream
 # domain in device/lineage/sepolicy/common/vendor gives binder and init only; sysfs access is

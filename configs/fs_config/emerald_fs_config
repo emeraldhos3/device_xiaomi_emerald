@@ -1729,12 +1729,6 @@ user: root
 group: shell
 caps: 0
 
-[vendor/bin/hw/vendor.xiaomi.hardware.micharge-service]
-mode: 0755
-user: root
-group: shell
-caps: 0
-
 [vendor/bin/hw/vendor.xiaomi.hardware.mimd2]
 mode: 0755
 user: root

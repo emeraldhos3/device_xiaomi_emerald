@@ -14,7 +14,6 @@
         vendor/xiaomi/proprietary/misys/hypsys/hypsys_vendor/vendor_framework_compatibility_matrix.xml
         vendor/xiaomi/proprietary/modem/common/config/vendor_framework_compatibility_matrix.xml
         device/xiaomi/missi/device_framework_compatibility_matrix/mitrustedui/vendor_framework_compatibility_matrix.xml
-        device/xiaomi/missi/device_framework_compatibility_matrix/micharge/vendor_framework_compatibility_matrix.xml
         device/xiaomi/missi/device_framework_compatibility_matrix/miteetui/vendor_framework_compatibility_matrix.xml
         device/xiaomi/missi/device_framework_compatibility_matrix/mimd/vendor_framework_compatibility_matrix.xml
 -->
@@ -1310,22 +1309,6 @@
         <name>vendor.xiaomi.hardware.mediaeventgatherservice</name>
         <interface>
             <name>IMediaGather</name>
-            <instance>default</instance>
-        </interface>
-    </hal>
-    <hal format="hidl">
-        <name>vendor.xiaomi.hardware.micharge</name>
-        <version>1.0</version>
-        <interface>
-            <name>IMiCharge</name>
-            <instance>default</instance>
-        </interface>
-    </hal>
-    <hal format="aidl">
-        <name>vendor.xiaomi.hardware.micharge</name>
-        <version>1-2</version>
-        <interface>
-            <name>IMiCharge</name>
             <instance>default</instance>
         </interface>
     </hal>

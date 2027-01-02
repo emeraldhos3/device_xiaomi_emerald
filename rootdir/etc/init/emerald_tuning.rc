@@ -15,6 +15,22 @@ on boot
     # init.ranchu.rc): no read-ahead of pages that may not be needed, each an lz4 decompression.
     write /proc/sys/vm/page-cluster 0
 
+    # Charging bypass node for vendor.lineage.health and battery/bms sysfs ownership previously
+    # provided by vendor.xiaomi.hardware.micharge-service.rc.
+    chown system system /sys/class/power_supply/battery/charge_enabled
+    chmod 0664 /sys/class/power_supply/battery/charge_enabled
+    chown system system /sys/class/power_supply/battery/input_suspend
+    chown system system /sys/class/power_supply/battery/night_charging
+    chown system system /sys/class/power_supply/battery/smart_batt
+    chown system system /sys/class/power_supply/battery/smart_chg
+    chown system system /sys/class/power_supply/battery/shipmode_count_reset
+    chown system system /sys/class/power_supply/battery/charge_full_design
+    chown system system /sys/class/power_supply/bms/rsoc
+    chown system system /sys/class/power_supply/bms/voltage_now
+    chown system system /sys/class/power_supply/bms/average_current
+    chown system system /sys/class/power_supply/bms/rm
+    chown system system /sys/class/power_supply/bms/design_capacity
+
 # B47 P0: /data/vendor/camera (OIS/dcal/model). Каталог создаёт стоковый
 # vendor/etc/init/hw/init.project.rc в post-fs-data с теми же режимом и владельцем
 # (mkdir /data/vendor/camera 0777 system camera). При текущем порядке наша пара

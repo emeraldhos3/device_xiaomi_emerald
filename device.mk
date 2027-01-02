@@ -124,7 +124,7 @@ PRODUCT_VENDOR_PROPERTIES += \
 # framework publishes the `lineagehealth` service only for the declared
 # vendor.lineage.health.IChargingControl/default. The module is the LineageOS one from
 # hardware/lineage/interfaces (health/aidl/default); the charge switch of this charger is configured
-# in BoardConfig.mk (battery/input_suspend, toggle mode). Until 2.23 patch-images.py copied the
+# in BoardConfig.mk (battery/charge_enabled, bypass mode). Until 2.23 patch-images.py copied the
 # prebuilt into the stock vendor.img, which no longer applies to a vendor image built from the blobs
 # (task B103). The VINTF fragment and the init file are properties of the module; the SELinux domain,
 # its service_contexts and the exec label are already in the vendor policy.

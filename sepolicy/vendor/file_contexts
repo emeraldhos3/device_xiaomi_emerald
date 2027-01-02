@@ -134,7 +134,6 @@
 /(vendor|system/vendor)/bin/mlipayd_mitee            u:object_r:hal_mlipay_default_exec:s0
 /(vendor|system/vendor)/bin/soterd                   u:object_r:hal_soterservice_default_exec:s0
 /(vendor|system/vendor)/bin/vsimd_mitee              u:object_r:hal_vsimapp_default_exec:s0
-/(vendor|system/vendor)/bin/hw/vendor\.xiaomi\.hardware\.micharge-service         u:object_r:hal_micharge_default_exec:s0
 /(vendor|system/vendor)/bin/hw/vendor\.xiaomi\.hardware\.mimd2                    u:object_r:hal_mimd_default_exec:s0
 /(vendor|system/vendor)/bin/hw/vendor\.xiaomi\.hardware\.cld_aidl-service         u:object_r:hal_cld_default_exec:s0
 /(vendor|system/vendor)/bin/hw/vendor\.xiaomi\.hw\.touchfeature-service          u:object_r:hal_touchfeature_xiaomi_default_exec:s0
