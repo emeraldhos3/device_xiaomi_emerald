@@ -39,3 +39,30 @@
                  setLightLocked(color, LIGHT_FLASH_NONE, 0, 0, brightnessMode);
              }
          }
+diff --git a/services/core/java/com/android/server/wm/RefreshRatePolicy.java b/services/core/java/com/android/server/wm/RefreshRatePolicy.java
+index fe88d1a..0544841 100644
+--- a/services/core/java/com/android/server/wm/RefreshRatePolicy.java
++++ b/services/core/java/com/android/server/wm/RefreshRatePolicy.java
+@@ -18,6 +18,7 @@ package com.android.server.wm;
+ 
+ import static android.hardware.display.DisplayManager.SWITCHING_TYPE_NONE;
+ import static android.hardware.display.DisplayManager.SWITCHING_TYPE_RENDER_FRAME_RATE_ONLY;
++import static android.view.WindowManager.LayoutParams.TYPE_STATUS_BAR;
+ 
+ import android.hardware.display.DisplayManager;
+ import android.view.Display;
+@@ -272,6 +273,14 @@ class RefreshRatePolicy {
+             }
+         }
+ 
++        // Status bar updates (e.g. a seconds clock) should not keep the display at peak
++        // refresh rate while the rest of the screen is idle.
++        if (w.mAttrs.type == TYPE_STATUS_BAR) {
++            return w.mFrameRateVote.update(0f,
++                    Surface.FRAME_RATE_COMPATIBILITY_MIN,
++                    SurfaceControl.FRAME_RATE_SELECTION_STRATEGY_OVERRIDE_CHILDREN);
++        }
++
+         return w.mFrameRateVote.reset();
+     }
+ 
